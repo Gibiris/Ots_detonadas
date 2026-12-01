@@ -47,6 +47,7 @@ input[type=file]{display:none}
 .chip{font-size:13px;color:var(--acc2);background:#0b2a33;border-radius:999px;padding:4px 12px;cursor:pointer;border:0;min-height:32px}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;box-shadow:0 0 18px rgba(62,232,255,.08)}
 .filters label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.filters #fmen{min-width:260px}
 .filters #fsuc{min-width:260px;font-variant-numeric:tabular-nums}
 .filters select{background:var(--bg);color:var(--ink);border:1px solid var(--acc);border-radius:8px;min-height:44px;padding:0 36px 0 12px;font:16px Geist,sans-serif;min-width:150px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat;box-shadow:0 0 8px rgba(62,232,255,.25)}
 .filters select:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
@@ -277,7 +278,7 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
     <label>Año<select id="fy"></select></label>
     <label>Mes<select id="fm"></select></label>
     <label>Sucursal<select id="fsuc"></select></label>
-    <label>1ra mención<select id="fmen"><option value="">Todas</option><option value="si">Con mención</option><option value="no">Sin mención</option></select></label>
+    <label>1ra mención<select id="fmen"><option value="">Todas</option><option value="si">Con mención</option><option value="no">Sin mención</option><option value="msr">Con mención y sin respuesta</option></select></label>
     <button class="chip" id="freset" type="button">Ver todo</button>
     <span class="fsum" id="fsum"></span>
   </div>
@@ -366,7 +367,7 @@ function readFile(f){
   }catch(err){showErr('No se pudo leer el archivo: '+err.message);}};
   rd.readAsArrayBuffer(f);}
 function showErr(m){const el=$('main').hidden?$('err2'):$('err');el.textContent=m;el.hidden=false;}
-function inPeriod(r,noSuc){if(!noSuc&&plaza&&r.plaza!==plaza)return false;if(fmen&&(fmen==='si')!==r.men)return false;if(!fy&&!fm)return true;if(!r.fecha)return false;return (!fy||r.fecha.getFullYear()==fy)&&(!fm||r.fecha.getMonth()+1==fm);}
+function inPeriod(r,noSuc){if(!noSuc&&plaza&&r.plaza!==plaza)return false;if(fmen==='msr'){if(!r.men||r.res)return false;}else if(fmen&&(fmen==='si')!==r.men)return false;if(!fy&&!fm)return true;if(!r.fecha)return false;return (!fy||r.fecha.getFullYear()==fy)&&(!fm||r.fecha.getMonth()+1==fm);}
 function rowsFor(){return (view==='TODAS'?[...data.CDMX,...data.CENTRO]:data[view]).filter(r=>inPeriod(r));}
 function renderSuc(){
   const base=(view==='TODAS'?[...data.CDMX,...data.CENTRO]:data[view]).filter(r=>inPeriod(r,true));
@@ -518,7 +519,7 @@ function renderTable(rows){
 let dlNS;
 if(typeof window.claude?.use==='function')window.claude.use('downloads').then(n=>{dlNS=n;}).catch(()=>{dlNS=null;});
 function xmsg(t,err){const m=$('xmsg');m.textContent=t;m.className='xmsg'+(err?' e':'');}
-function filtrosTxt(){return [['Pestaña',view==='TODAS'?'Ambas':view==='CDMX'?'CDMX':'Centro'],['Año',fy||'Todos'],['Mes',fm?MESL[fm-1]:'Todos'],['1ra mención',fmen==='si'?'Con mención':fmen==='no'?'Sin mención':'Todas'],['Sucursal',plaza||'Todas'],['Persona mencionada',person||'Todas'],['Búsqueda',q||'—'],['Orden',$('osort').selectedOptions[0]?.textContent||''],['Archivo origen',fileName],['Fecha de corte',fmtD(REF)],['Registros exportados',String(listRows.length)]];}
+function filtrosTxt(){return [['Pestaña',view==='TODAS'?'Ambas':view==='CDMX'?'CDMX':'Centro'],['Año',fy||'Todos'],['Mes',fm?MESL[fm-1]:'Todos'],['1ra mención',fmen==='msr'?'Con mención y sin respuesta':fmen==='si'?'Con mención':fmen==='no'?'Sin mención':'Todas'],['Sucursal',plaza||'Todas'],['Persona mencionada',person||'Todas'],['Búsqueda',q||'—'],['Orden',$('osort').selectedOptions[0]?.textContent||''],['Archivo origen',fileName],['Fecha de corte',fmtD(REF)],['Registros exportados',String(listRows.length)]];}
 async function exportar(){
   if(typeof XLSX==='undefined'){xmsg('No se pudo cargar el generador de Excel (revisa tu conexión a internet).',true);return;}
   if(!listRows.length){xmsg('No hay detonaciones con los filtros actuales para exportar.',true);return;}
@@ -529,7 +530,7 @@ async function exportar(){
   const wf=XLSX.utils.aoa_to_sheet([['Filtro','Valor'],...filtrosTxt()]);wf['!cols']=[{wch:22},{wch:40}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Detonaciones');XLSX.utils.book_append_sheet(wb,wf,'Filtros');
   const d=new Date(),st=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
-  const tag=[view==='TODAS'?'':view,fy,fm?MESL[fm-1]:'',fmen==='si'?'con_mencion':fmen==='no'?'sin_mencion':''].filter(Boolean).join('_');
+  const tag=[view==='TODAS'?'':view,fy,fm?MESL[fm-1]:'',fmen==='msr'?'mencion_sin_respuesta':fmen==='si'?'con_mencion':fmen==='no'?'sin_mencion':''].filter(Boolean).join('_');
   const filename=`detonaciones${tag?'_'+tag:''}_${st}.xlsx`;
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
   if(dlNS){
