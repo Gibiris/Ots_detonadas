@@ -258,6 +258,11 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
 .mv{display:flex;align-items:center;gap:8px;margin:-6px 0 12px;font-size:13px;color:#ffd0a3}
 .mvi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,159,67,.18);color:#ffb36b;font-size:12px}
 .rdt{color:#ffb36b;font-weight:600}
+
+.leds{display:inline-flex;gap:5px;align-items:center}
+.bdg2{display:inline-flex;gap:6px;flex-wrap:wrap}
+.ledleg{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;color:var(--mute)}
+.ledleg .led{width:9px;height:9px}
 </style></head><body>
 <header class="band">
   <div><h1 id="title">DETONACIONES RECIBIDAS</h1><p class="tag">IMP_CONECTIVIDAD_CDMX</p><p class="sub" id="sub">Cargando…</p>
@@ -288,7 +293,7 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
   <section class="kpis" id="kpis"></section>
   <section class="card" style="margin-top:16px">
     <div class="tools"><h2 style="margin:0">Detalle de detonaciones</h2><div class="tright"><span id="chip"></span><button class="xbtn" id="xbtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Exportar Excel</button><input id="q" type="search" placeholder="Buscar cliente, OT, sucursal, persona…" aria-label="Buscar"></div></div>
-    <div class="md"><div class="ocol"><div class="seg3" id="oseg" role="group" aria-label="Filtrar por mención"><button data-v="">Todas <span id="cA"></span></button><button data-v="si"><i class="led g"></i>Con mención <span id="cS"></span></button><button data-v="no"><i class="led y"></i>Sin mención <span id="cN"></span></button></div><label class="sc osl">Ordenar por<select id="osort" class="win"><option value="dtot">Días totales</option><option value="dmen">Días hasta mención</option><option value="det">Detonación más reciente</option><option value="cli">Cliente (A-Z)</option></select></label><div class="olist" id="olist" role="listbox" aria-label="Lista de OTs" tabindex="0"></div></div><article class="ficha" id="oficha" aria-live="polite"></article></div>
+    <div class="md"><div class="ocol"><div class="seg3" id="oseg" role="group" aria-label="Filtrar por mención"><button data-v="">Todas <span id="cA"></span></button><button data-v="si"><i class="led g"></i>Con mención <span id="cS"></span></button><button data-v="no"><i class="led y"></i>Sin mención <span id="cN"></span></button></div><p class="ledleg"><span class="leds"><i class="led g"></i><i class="led y"></i></span>LED 1: 1ra mención · LED 2: Req Serv · verde = sí, amarillo = pendiente</p><label class="sc osl">Ordenar por<select id="osort" class="win"><option value="dtot">Días totales</option><option value="dmen">Días hasta mención</option><option value="det">Detonación más reciente</option><option value="cli">Cliente (A-Z)</option></select></label><div class="olist" id="olist" role="listbox" aria-label="Lista de OTs" tabindex="0"></div></div><article class="ficha" id="oficha" aria-live="polite"></article></div>
     <p class="xmsg" id="xmsg" role="status"></p><p class="note" id="note"></p>
   </section>
   <div class="grid g2">
@@ -335,7 +340,7 @@ function norm(rows,sheet){const out=[];
   rows.forEach(r=>{if(!r.asunto&&!r.ot)return;const f=toDate(r.fecha);
     const m=parseMen(r.men);const x={sheet,fecha:f,rem:r.rem||'',asunto:r.asunto||'',cliente:r.cliente||'',id:r.id||'',plazaRaw:(r.plaza||'').toString().trim(),plaza:(r.plaza||'').toString().trim()||'Sin sucursal',ot:r.ot||'',men:m.si,ppl:m.ppl,menTxt:r.men||'',fmen:toDate(r.fmen),dmen:toNum(r.dmen),dtot:toNum(r.dtot),ing:String(r.ing||'').trim(),req:String(r.req||'').trim(),fres:toDate(r.fres),mov:String(r.mov||'').trim(),movs:String(r.movs||'').trim()};
     if(!x.men&&x.fmen&&/mencionad|^s[ií]/i.test(String(r.men||'')))x.men=true;
-    x.res=!!(x.ing||x.fres);
+    x.res=!!(x.ing||x.fres||x.req);
     x.fixed=bad(x.cliente);x.cli=x.fixed?(clientFromSubject(x.asunto)||'Sin cliente'):x.cliente;out.push(x);});
   return group(out);}
 const isRedet=r=>/redeton/i.test(r.mov)||(!r.mov&&/redeton/i.test(r.asunto));
@@ -502,7 +507,7 @@ function engCard(x){
    <div class="tags">${x.req?`<em class="g">Req Serv ${esc(x.req)}</em>`:''}</div></div></section>`;}
 function ficha(x){
   if(!x)return '<div class="fempty">Elige una OT de la lista para ver su línea de tiempo.</div>';
-  return `<div class="fh"><span class="mono">${esc(x.ot)}</span><span class="badge ${x.men?'b-si':'b-no'}"><i class="led ${x.men?'g':'y'}" style="width:8px;height:8px;margin-right:6px;vertical-align:0"></i>${x.men?'Con 1ra mención':'Sin mención'}</span></div>
+  return `<div class="fh"><span class="mono">${esc(x.ot)}</span><span class="bdg2"><span class="badge ${x.men?'b-si':'b-no'}"><i class="led ${x.men?'g':'y'}" style="width:8px;height:8px;margin-right:6px;vertical-align:0"></i>${x.men?'Con 1ra mención':'Sin mención'}</span><span class="badge ${x.res?'b-si':'b-no'}"><i class="led ${x.res?'g':'y'}" style="width:8px;height:8px;margin-right:6px;vertical-align:0"></i>${x.res?'Con Req Serv':'Sin Req Serv'}</span></span></div>
   <h3 class="fn">${esc(x.cli)}${x.fixed?' <span class="warn" title="Cliente tomado del asunto">*</span>':''}</h3>
   <p class="fm">${esc(x.plaza)} · ID ${esc(x.id||'—')} · ${x.sheet==='CDMX'?'CDMX':'Centro'}</p>${x.movs?`<p class="mv"><span class="mvi">${(x.redets||[]).length?'↻':'•'}</span>${esc(x.movs)}</p>`:''}
   ${stepper(x)}
@@ -516,11 +521,11 @@ function renderTable(rows){
    $('cA').textContent=base.length;$('cS').textContent=base.filter(x=>x.men).length;$('cN').textContent=base.filter(x=>!x.men).length;
    for(const b of document.querySelectorAll('#oseg button'))b.setAttribute('aria-pressed',b.dataset.v===fmen);}
   listRows=r;if(!r.some(x=>x.ot===selOT))selOT=r[0]?.ot??null;
-  $('olist').innerHTML=r.length?r.map(x=>{const hot=!x.men&&(x.dtot??0)>=15;return `<button class="oi${x.ot===selOT?' sel':''}" data-o="${esc(x.ot)}" role="option" aria-selected="${x.ot===selOT}"><span class="oc"><span class="mono">${esc(x.ot)}</span><span class="ocl">${esc(x.cli)}</span><span class="ops">${esc(x.plaza)}${(x.redets||[]).length?` · <b class="rdt">Redetonación${x.redets.length>1?" ×"+x.redets.length:""}</b>`:""}</span></span><span class="od${hot?' r':''}">${x.dtot??'—'} d<i class="led ${x.men?'g':'y'}" title="${x.men?'Con 1ra mención':'Sin mención'}"></i></span></button>`;}).join(''):'<p class="empty">No hay detonaciones con ese filtro</p>';
+  $('olist').innerHTML=r.length?r.map(x=>{const hot=!x.men&&(x.dtot??0)>=15;const hot2=!x.res&&(x.dtot??0)>=15;return `<button class="oi${x.ot===selOT?' sel':''}" data-o="${esc(x.ot)}" role="option" aria-selected="${x.ot===selOT}"><span class="oc"><span class="mono">${esc(x.ot)}</span><span class="ocl">${esc(x.cli)}</span><span class="ops">${esc(x.plaza)}${(x.redets||[]).length?` · <b class="rdt">Redetonación${x.redets.length>1?" ×"+x.redets.length:""}</b>`:""}</span></span><span class="od${hot2?' r':''}">${x.dtot??'—'} d<span class="leds"><i class="led ${x.men?'g':'y'}" title="1ra mención: ${x.men?'sí':'no'}"></i><i class="led ${x.res?'g':'y'}" title="Respuesta con recursos (Req Serv): ${x.res?'sí':'no'}"></i></span></span></button>`;}).join(''):'<p class="empty">No hay detonaciones con ese filtro</p>';
   $('oficha').innerHTML=ficha(r.find(x=>x.ot===selOT));
   $('chip').innerHTML=(plaza?`<button class="chip" data-clr="p">Sucursal: ${esc(plaza)} ✕</button> `:'')+(person?`<button class="chip" data-clr="u">Persona: ${esc(person)} ✕</button>`:'');
   const fx=rows.some(x=>x.fixed);
-  $('note').innerHTML=`Mostrando ${r.length} de ${rows.length}.`+(fx?' <span class="warn">*</span> Cliente tomado del asunto porque la celda venía vacía o con texto ajeno.':'')+(dups?` Se agruparon ${dups} fila${dups===1?'':'s'} repetida${dups===1?'':'s'} o de redetonación en su OT.`:'')+' Días en rojo: OTs sin mención con 15 días o más.';}
+  $('note').innerHTML=`Mostrando ${r.length} de ${rows.length}.`+(fx?' <span class="warn">*</span> Cliente tomado del asunto porque la celda venía vacía o con texto ajeno.':'')+(dups?` Se agruparon ${dups} fila${dups===1?'':'s'} repetida${dups===1?'':'s'} o de redetonación en su OT.`:'')+' Días en rojo: OTs sin Req Serv con 15 días o más.';}
 let dlNS;
 if(typeof window.claude?.use==='function')window.claude.use('downloads').then(n=>{dlNS=n;}).catch(()=>{dlNS=null;});
 function xmsg(t,err){const m=$('xmsg');m.textContent=t;m.className='xmsg'+(err?' e':'');}
