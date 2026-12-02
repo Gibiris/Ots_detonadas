@@ -47,6 +47,7 @@ input[type=file]{display:none}
 .chip{font-size:13px;color:var(--acc2);background:#0b2a33;border-radius:999px;padding:4px 12px;cursor:pointer;border:0;min-height:32px}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;box-shadow:0 0 18px rgba(62,232,255,.08)}
 .filters label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.filters #frg{min-width:190px}
 .filters #fmen{min-width:260px}
 .filters #fsuc{min-width:260px;font-variant-numeric:tabular-nums}
 .filters select{background:var(--bg);color:var(--ink);border:1px solid var(--acc);border-radius:8px;min-height:44px;padding:0 36px 0 12px;font:16px Geist,sans-serif;min-width:150px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--acc) 50%),linear-gradient(135deg,var(--acc) 50%,transparent 50%);background-position:calc(100% - 18px) 19px,calc(100% - 13px) 19px;background-size:5px 5px;background-repeat:no-repeat;box-shadow:0 0 8px rgba(62,232,255,.25)}
@@ -277,6 +278,7 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
   <div class="filters" id="filters">
     <label>Año<select id="fy"></select></label>
     <label>Mes<select id="fm"></select></label>
+    <label>Detonadas en<select id="frg"><option value="">Todo el periodo</option><option value="1">Último mes</option><option value="2">Últimos 2 meses</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option></select></label>
     <label>Sucursal<select id="fsuc"></select></label>
     <label>1ra mención<select id="fmen"><option value="">Todas</option><option value="si">Con mención</option><option value="no">Sin mención</option><option value="msr">Con mención y sin respuesta</option></select></label>
     <button class="chip" id="freset" type="button">Ver todo</button>
@@ -310,7 +312,7 @@ const CAT={'997':'xMCM','529':'Benito Juarez CDMX','527':'Coyoacan','63':'Tlalne
 const nkey=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
 const CATR=Object.fromEntries(Object.entries(CAT).map(([n,v])=>[nkey(v),n]));
 const SEED={"CDMX":[],"CENTRO":[]};
-let fy='',fm='',fmen='',data={},dups=0,fileName='correos_20261124_1009.xlsx',view='TODAS',plaza=null,person=null,q='',sortK='dtot',sortD=-1;
+let frg='',fy='',fm='',fmen='',data={},dups=0,fileName='correos_20261124_1009.xlsx',view='TODAS',plaza=null,person=null,q='',sortK='dtot',sortD=-1;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -367,7 +369,9 @@ function readFile(f){
   }catch(err){showErr('No se pudo leer el archivo: '+err.message);}};
   rd.readAsArrayBuffer(f);}
 function showErr(m){const el=$('main').hidden?$('err2'):$('err');el.textContent=m;el.hidden=false;}
-function inPeriod(r,noSuc){if(!noSuc&&plaza&&r.plaza!==plaza)return false;if(fmen==='msr'){if(!r.men||r.res)return false;}else if(fmen&&(fmen==='si')!==r.men)return false;if(!fy&&!fm)return true;if(!r.fecha)return false;return (!fy||r.fecha.getFullYear()==fy)&&(!fm||r.fecha.getMonth()+1==fm);}
+function rgCut(){if(!frg||!REF)return null;const c=new Date(REF);c.setHours(0,0,0,0);c.setMonth(c.getMonth()-(+frg));return c;}
+const fdet=r=>r.baseRedet?r.det:(r.fecha||r.det);
+function inPeriod(r,noSuc){if(frg){const c=rgCut(),d=fdet(r);if(c&&(!d||d<c))return false;}if(!noSuc&&plaza&&r.plaza!==plaza)return false;if(fmen==='msr'){if(!r.men||r.res)return false;}else if(fmen&&(fmen==='si')!==r.men)return false;if(!fy&&!fm)return true;if(!r.fecha)return false;return (!fy||r.fecha.getFullYear()==fy)&&(!fm||r.fecha.getMonth()+1==fm);}
 function rowsFor(){return (view==='TODAS'?[...data.CDMX,...data.CENTRO]:data[view]).filter(r=>inPeriod(r));}
 function renderSuc(){
   const base=(view==='TODAS'?[...data.CDMX,...data.CENTRO]:data[view]).filter(r=>inPeriod(r,true));
@@ -386,7 +390,8 @@ function renderFilters(){
   $('fy').innerHTML='<option value="">Todos</option>'+ys.map(y=>`<option value="${y}"${y==fy?' selected':''}>${y}</option>`).join('');
   $('fm').innerHTML='<option value="">Todos</option>'+ms.map(m=>`<option value="${m}"${m==fm?' selected':''}>${MESL[m-1]}</option>`).join('');
   $('fmen').value=fmen;renderSuc();
-  $('fsum').textContent=((fy||fm)?`Periodo: ${fm?MESL[fm-1]+' ':''}${fy||'(todos los años)'}`:'Periodo: todo el archivo')+(plaza?` · Sucursal: ${plaza}`:'');}
+  $('frg').value=frg;
+  $('fsum').textContent=(frg?`Detonadas desde ${fmtD(rgCut())} · `:'')+((fy||fm)?`Periodo: ${fm?MESL[fm-1]+' ':''}${fy||'(todos los años)'}`:'Periodo: todo el archivo')+(plaza?` · Sucursal: ${plaza}`:'');}
 function renderTabs(){const c=k=>data[k].filter(r=>inPeriod(r)).length;const t=[['TODAS','Ambas',c('CDMX')+c('CENTRO')],['CDMX','CDMX',c('CDMX')],['CENTRO','Centro',c('CENTRO')]];
   $('tabs').innerHTML=t.map(([k,l,n])=>`<button class="tab" role="tab" aria-selected="${k===view}" data-k="${k}">${l} · ${n}</button>`).join('');}
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
@@ -519,7 +524,7 @@ function renderTable(rows){
 let dlNS;
 if(typeof window.claude?.use==='function')window.claude.use('downloads').then(n=>{dlNS=n;}).catch(()=>{dlNS=null;});
 function xmsg(t,err){const m=$('xmsg');m.textContent=t;m.className='xmsg'+(err?' e':'');}
-function filtrosTxt(){return [['Pestaña',view==='TODAS'?'Ambas':view==='CDMX'?'CDMX':'Centro'],['Año',fy||'Todos'],['Mes',fm?MESL[fm-1]:'Todos'],['1ra mención',fmen==='msr'?'Con mención y sin respuesta':fmen==='si'?'Con mención':fmen==='no'?'Sin mención':'Todas'],['Sucursal',plaza||'Todas'],['Persona mencionada',person||'Todas'],['Búsqueda',q||'—'],['Orden',$('osort').selectedOptions[0]?.textContent||''],['Archivo origen',fileName],['Fecha de corte',fmtD(REF)],['Registros exportados',String(listRows.length)]];}
+function filtrosTxt(){return [['Pestaña',view==='TODAS'?'Ambas':view==='CDMX'?'CDMX':'Centro'],['Año',fy||'Todos'],['Mes',fm?MESL[fm-1]:'Todos'],['Detonadas en',frg?($('frg').selectedOptions[0]?.textContent+' (desde '+fmtD(rgCut())+')'):'Todo el periodo'],['1ra mención',fmen==='msr'?'Con mención y sin respuesta':fmen==='si'?'Con mención':fmen==='no'?'Sin mención':'Todas'],['Sucursal',plaza||'Todas'],['Persona mencionada',person||'Todas'],['Búsqueda',q||'—'],['Orden',$('osort').selectedOptions[0]?.textContent||''],['Archivo origen',fileName],['Fecha de corte',fmtD(REF)],['Registros exportados',String(listRows.length)]];}
 async function exportar(){
   if(typeof XLSX==='undefined'){xmsg('No se pudo cargar el generador de Excel (revisa tu conexión a internet).',true);return;}
   if(!listRows.length){xmsg('No hay detonaciones con los filtros actuales para exportar.',true);return;}
@@ -530,7 +535,7 @@ async function exportar(){
   const wf=XLSX.utils.aoa_to_sheet([['Filtro','Valor'],...filtrosTxt()]);wf['!cols']=[{wch:22},{wch:40}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Detonaciones');XLSX.utils.book_append_sheet(wb,wf,'Filtros');
   const d=new Date(),st=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
-  const tag=[view==='TODAS'?'':view,fy,fm?MESL[fm-1]:'',fmen==='msr'?'mencion_sin_respuesta':fmen==='si'?'con_mencion':fmen==='no'?'sin_mencion':''].filter(Boolean).join('_');
+  const tag=[view==='TODAS'?'':view,frg?`ultimos_${frg}m`:'',fy,fm?MESL[fm-1]:'',fmen==='msr'?'mencion_sin_respuesta':fmen==='si'?'con_mencion':fmen==='no'?'sin_mencion':''].filter(Boolean).join('_');
   const filename=`detonaciones${tag?'_'+tag:''}_${st}.xlsx`;
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
   if(dlNS){
@@ -559,8 +564,9 @@ $('olist').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='Arrow
 $('q').addEventListener('input',e=>{q=e.target.value;renderTable(rowsFor());});
 $('fy').addEventListener('change',e=>{fy=e.target.value;render();});
 $('fm').addEventListener('change',e=>{fm=e.target.value;render();});
+$('frg').addEventListener('change',e=>{frg=e.target.value;render();});
 $('fmen').addEventListener('change',e=>{fmen=e.target.value;person=null;render();});
-$('freset').addEventListener('click',()=>{fy='';fm='';fmen='';plaza=null;person=null;q='';$('q').value='';render();});
+$('freset').addEventListener('click',()=>{frg='';fy='';fm='';fmen='';plaza=null;person=null;q='';$('q').value='';render();});
 $('file').addEventListener('change',e=>{if(e.target.files[0])readFile(e.target.files[0]);e.target.value='';});
 const dz=$('drop');dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});
 ['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on');}));
