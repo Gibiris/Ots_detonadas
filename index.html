@@ -288,6 +288,26 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
 .etab tbody tr{cursor:pointer}.etab tbody tr:hover td{background:rgba(255,255,255,.05)}
 .etab td.hot{color:#ff8a80}
 .etab .led{width:8px;height:8px;margin-right:4px}
+
+/* Filtros en una sola fila */
+.filters{flex-wrap:wrap;gap:10px 12px}
+.filters label{flex:1 1 0;min-width:0}
+.filters label:nth-of-type(1){flex-grow:.8}.filters label:nth-of-type(2){flex-grow:1}
+.filters label:nth-of-type(3){flex-grow:1.2}.filters label:nth-of-type(4){flex-grow:1.5}.filters label:nth-of-type(5){flex-grow:1.6}
+.filters select,.filters #fsuc,.filters #fmen,.filters #frg{min-width:0;width:100%}
+.filters #freset{flex:none;white-space:nowrap;padding:0 16px;align-self:end;height:44px}
+.filters .fsum{flex-basis:100%;font-size:13px;margin-top:-2px}
+@media(max-width:900px){.filters label{flex:1 1 calc(50% - 12px)}.filters #freset{flex:1 1 100%}}
+
+.ebar{grid-column:1/-1;justify-self:center;width:min(760px,100%);display:flex!important;align-items:center;gap:16px;padding:12px 18px!important;border-radius:999px!important;border-color:rgba(255,210,63,.35)!important;background:rgba(255,210,63,.06)!important;text-align:left}
+.ebar:hover{transform:none}
+.ebar.sel{border-color:#ffd23f!important;box-shadow:0 0 20px rgba(255,210,63,.3)!important;background:rgba(255,210,63,.12)!important}
+.sil.sm2{width:44px;height:44px;border-radius:50%;flex:none;background:rgba(255,255,255,.92);color:#c9ccd3;border:2px solid #ffd23f;box-shadow:0 0 12px rgba(255,210,63,.35)}
+.ebt{display:grid;gap:3px;flex:1;min-width:0}
+.ebt b{font-size:16px}.ebt span{font-size:12px;color:var(--mute)}
+.ebg{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:3px}
+.ebg i{display:block;height:100%;border-radius:3px;background:#ffd23f;box-shadow:0 0 8px rgba(255,210,63,.6)}
+.ebc{flex:none;min-width:52px;height:36px;padding:0 12px;border-radius:999px;display:grid;place-items:center;background:#ffd23f;color:#2a2000;font-size:18px;font-weight:700;box-shadow:0 0 12px rgba(255,210,63,.6)}
 </style></head><body>
 <header class="band">
   <div><h1 id="title">DETONACIONES RECIBIDAS</h1><p class="tag">IMP_CONECTIVIDAD_CDMX</p><p class="sub" id="sub">Cargando…</p>
@@ -308,9 +328,9 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
   <div class="filters" id="filters">
     <label>Año<select id="fy"></select></label>
     <label>Mes<select id="fm"></select></label>
-    <label>Detonadas en<select id="frg"><option value="">Todo el periodo</option><option value="1">Último mes</option><option value="2">Últimos 2 meses</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option></select></label>
+    <label>Detonadas en<select id="frg"><option value="">Todo</option><option value="1">Último mes</option><option value="2">Últimos 2 meses</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option></select></label>
     <label>Sucursal<select id="fsuc"></select></label>
-    <label>1ra mención<select id="fmen"><option value="">Todas</option><option value="si">Con mención</option><option value="no">Sin mención</option><option value="msr">Con mención y sin respuesta</option></select></label>
+    <label>1ra mención<select id="fmen"><option value="">Todas</option><option value="si">Con mención</option><option value="no">Sin mención</option><option value="msr">Mención sin respuesta</option></select></label>
     <button class="chip" id="freset" type="button">Ver todo</button>
     <span class="fsum" id="fsum"></span>
   </div>
@@ -590,10 +610,11 @@ function engGroups(rows){
 function renderEngs(rows){
   const gs=engGroups(rows);const tot=rows.filter(r=>r.res).length;
   $('egh').textContent=`${tot} OT${tot===1?'':'s'} con Req Serv · ${gs[gs.length-1].rows.length} sin asignar · toca una foto para ver sus OTs en el detalle`;
-  $('egrid').innerHTML=gs.map(g=>{const k=g.none?'__none':nkey(g.name);const f=g.none?null:photoFor(g.name);
+  $('egrid').innerHTML=gs.filter(g=>!g.none).map(g=>{const k=g.none?'__none':nkey(g.name);const f=g.none?null:photoFor(g.name);
     return `<button class="eg${g.none?' none':''}${selEng===k?' sel':''}${g.rows.length?'':' zero'}" data-e="${esc(k)}" aria-pressed="${selEng===k}">
       <span class="egp">${f?`<img src="${f}" alt="">`:g.none?`<span class="sil">${SILH}</span>`:`<span class="sil ini">${esc(ini(g.name))}</span>`}<b class="egc">${g.rows.length}</b></span>
-      <span class="egn">${esc(g.name)}</span><span class="egs">${g.none?'sin respuesta':'Req Serv'}</span></button>`;}).join('');
+      <span class="egn">${esc(g.name)}</span><span class="egs">${g.none?'sin respuesta':'Req Serv'}</span></button>`;}).join('')+(()=>{const n=gs[gs.length-1].rows.length,all=rows.length,pc=all?Math.round(n/all*100):0;
+    return `<button class="eg none ebar${selEng==='__none'?' sel':''}" data-e="__none" aria-pressed="${selEng==='__none'}"><span class="sil sm2">${SILH}</span><span class="ebt"><b>Sin asignar</b><span>OTs sin respuesta con recursos · ${pc}% del total</span><span class="ebg"><i style="width:${pc}%"></i></span></span><b class="ebc">${n}</b></button>`;})();
   $('edet').innerHTML='';}
 const engName=k=>k==='__none'?'Sin asignar':(TEAM.find(n=>nkey(n)===k)||[...data.CDMX,...data.CENTRO].find(r=>nkey(r.ing)===k)?.ing||k);
 function render(){enrich();renderFilters();const rows=rowsFor();$('sub').textContent=`Archivo: ${fileName} · pestañas CDMX y CENTRO`;renderTabs();renderKpis(rows);renderEngs(rows);renderBars(rows);renderAge(rows);renderPpl(rows);drawChart();renderTable(rows);
