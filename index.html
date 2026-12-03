@@ -263,6 +263,31 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
 .bdg2{display:inline-flex;gap:6px;flex-wrap:wrap}
 .ledleg{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px;color:var(--mute)}
 .ledleg .led{width:9px;height:9px}
+
+.engs{margin-top:16px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.eg{display:grid;justify-items:center;gap:6px;padding:16px 10px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);color:var(--ink);font:14px Geist,sans-serif;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.eg:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.eg:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.eg.sel{border-color:#39ff7a;background:rgba(57,255,122,.10);box-shadow:0 0 20px rgba(57,255,122,.25)}
+.eg.zero{opacity:.55}
+.egp{position:relative;width:84px;height:84px}
+.egp img,.egp .sil{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #39ff7a;box-shadow:0 0 16px rgba(57,255,122,.4);display:block}
+.sil{display:grid!important;place-items:center;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45)}
+.sil svg{width:60%;height:60%}
+.sil.ini{color:#b9ffd0;font-size:26px;font-weight:700;background:rgba(57,255,122,.12)}
+.eg.none .egp .sil{border-color:#ffd23f;box-shadow:0 0 16px rgba(255,210,63,.35);background:rgba(255,255,255,.92);color:#c9ccd3}
+.egc{position:absolute;right:-6px;top:-4px;min-width:30px;height:30px;padding:0 8px;border-radius:999px;display:grid;place-items:center;background:#39ff7a;color:#03210f;font-size:15px;font-weight:700;box-shadow:0 0 12px rgba(57,255,122,.7)}
+.eg.none .egc{background:#ffd23f;color:#2a2000;box-shadow:0 0 12px rgba(255,210,63,.7)}
+.egn{font-weight:600;text-align:center;line-height:1.2}
+.egs{font-size:12px;color:var(--mute)}
+.edet:not(:empty){margin-top:16px;padding:16px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+.edh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.edh>div{display:grid;flex:1}.edh b{font-size:17px}.edh span{color:var(--mute);font-size:13px}
+.sil.sm{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);color:#c9ccd3}
+.etab tbody tr{cursor:pointer}.etab tbody tr:hover td{background:rgba(255,255,255,.05)}
+.etab td.hot{color:#ff8a80}
+.etab .led{width:8px;height:8px;margin-right:4px}
 </style></head><body>
 <header class="band">
   <div><h1 id="title">DETONACIONES RECIBIDAS</h1><p class="tag">IMP_CONECTIVIDAD_CDMX</p><p class="sub" id="sub">Cargando…</p>
@@ -291,6 +316,7 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
   </div>
   <p class="err" id="err" hidden></p>
   <section class="kpis" id="kpis"></section>
+  <section class="card wide engs"><div class="tools" style="margin-bottom:6px"><h2 style="margin:0">Ingenieros</h2><p class="h" id="egh" style="margin:0"></p></div><div class="egrid" id="egrid"></div><div class="edet" id="edet"></div></section>
   <section class="card" style="margin-top:16px">
     <div class="tools"><h2 style="margin:0">Detalle de detonaciones</h2><div class="tright"><span id="chip"></span><button class="xbtn" id="xbtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Exportar Excel</button><input id="q" type="search" placeholder="Buscar cliente, OT, sucursal, persona…" aria-label="Buscar"></div></div>
     <div class="md"><div class="ocol"><div class="seg3" id="oseg" role="group" aria-label="Filtrar por mención"><button data-v="">Todas <span id="cA"></span></button><button data-v="si"><i class="led g"></i>Con mención <span id="cS"></span></button><button data-v="no"><i class="led y"></i>Sin mención <span id="cN"></span></button></div><p class="ledleg"><span class="leds"><i class="led g"></i><i class="led y"></i></span>LED 1: 1ra mención · LED 2: Req Serv · verde = sí, amarillo = pendiente</p><label class="sc osl">Ordenar por<select id="osort" class="win"><option value="dtot">Días totales</option><option value="dmen">Días hasta mención</option><option value="det">Detonación más reciente</option><option value="cli">Cliente (A-Z)</option></select></label><div class="olist" id="olist" role="listbox" aria-label="Lista de OTs" tabindex="0"></div></div><article class="ficha" id="oficha" aria-live="polite"></article></div>
@@ -515,7 +541,7 @@ function ficha(x){
 let listRows=[];
 function renderTable(rows){
   const [k,d]=SORTS[$('osort').value]||SORTS.dtot;
-  const qq=q.toLowerCase();let r=rows.filter(x=>(!plaza||x.plaza===plaza)&&(!person||x.ppl.includes(person))&&(!qq||[x.ot,x.cli,x.cliente,x.plaza,x.id,x.rem,x.asunto,x.menTxt,x.ing,x.req].join(' ').toLowerCase().includes(qq)));
+  const qq=q.toLowerCase();let r=rows.filter(x=>(!selEng||(selEng==='__none'?!x.res:x.res&&nkey(x.ing)===selEng))&&(!plaza||x.plaza===plaza)&&(!person||x.ppl.includes(person))&&(!qq||[x.ot,x.cli,x.cliente,x.plaza,x.id,x.rem,x.asunto,x.menTxt,x.ing,x.req].join(' ').toLowerCase().includes(qq)));
   r.sort((a,b)=>{const A=a[k],B=b[k];if(A==null||A==='')return 1;if(B==null||B==='')return -1;return (A>B?1:A<B?-1:0)*d;});
   {const base=(view==='TODAS'?[...data.CDMX,...data.CENTRO]:data[view]).filter(x=>{const f=fmen;fmen='';const ok=inPeriod(x);fmen=f;return ok;});
    $('cA').textContent=base.length;$('cS').textContent=base.filter(x=>x.men).length;$('cN').textContent=base.filter(x=>!x.men).length;
@@ -523,13 +549,13 @@ function renderTable(rows){
   listRows=r;if(!r.some(x=>x.ot===selOT))selOT=r[0]?.ot??null;
   $('olist').innerHTML=r.length?r.map(x=>{const hot=!x.men&&(x.dtot??0)>=15;const hot2=!x.res&&(x.dtot??0)>=15;return `<button class="oi${x.ot===selOT?' sel':''}" data-o="${esc(x.ot)}" role="option" aria-selected="${x.ot===selOT}"><span class="oc"><span class="mono">${esc(x.ot)}</span><span class="ocl">${esc(x.cli)}</span><span class="ops">${esc(x.plaza)}${(x.redets||[]).length?` · <b class="rdt">Redetonación${x.redets.length>1?" ×"+x.redets.length:""}</b>`:""}</span></span><span class="od${hot2?' r':''}">${x.dtot??'—'} d<span class="leds"><i class="led ${x.men?'g':'y'}" title="1ra mención: ${x.men?'sí':'no'}"></i><i class="led ${x.res?'g':'y'}" title="Respuesta con recursos (Req Serv): ${x.res?'sí':'no'}"></i></span></span></button>`;}).join(''):'<p class="empty">No hay detonaciones con ese filtro</p>';
   $('oficha').innerHTML=ficha(r.find(x=>x.ot===selOT));
-  $('chip').innerHTML=(plaza?`<button class="chip" data-clr="p">Sucursal: ${esc(plaza)} ✕</button> `:'')+(person?`<button class="chip" data-clr="u">Persona: ${esc(person)} ✕</button>`:'');
+  $('chip').innerHTML=(selEng?`<button class="chip" data-clr="e">${selEng==='__none'?'Sin asignar':'Ingeniero: '+esc(engName(selEng))} ✕</button> `:'')+(plaza?`<button class="chip" data-clr="p">Sucursal: ${esc(plaza)} ✕</button> `:'')+(person?`<button class="chip" data-clr="u">Persona: ${esc(person)} ✕</button>`:'');
   const fx=rows.some(x=>x.fixed);
   $('note').innerHTML=`Mostrando ${r.length} de ${rows.length}.`+(fx?' <span class="warn">*</span> Cliente tomado del asunto porque la celda venía vacía o con texto ajeno.':'')+(dups?` Se agruparon ${dups} fila${dups===1?'':'s'} repetida${dups===1?'':'s'} o de redetonación en su OT.`:'')+' Días en rojo: OTs sin Req Serv con 15 días o más.';}
 let dlNS;
 if(typeof window.claude?.use==='function')window.claude.use('downloads').then(n=>{dlNS=n;}).catch(()=>{dlNS=null;});
 function xmsg(t,err){const m=$('xmsg');m.textContent=t;m.className='xmsg'+(err?' e':'');}
-function filtrosTxt(){return [['Pestaña',view==='TODAS'?'Ambas':view==='CDMX'?'CDMX':'Centro'],['Año',fy||'Todos'],['Mes',fm?MESL[fm-1]:'Todos'],['Detonadas en',frg?($('frg').selectedOptions[0]?.textContent+' (desde '+fmtD(rgCut())+')'):'Todo el periodo'],['1ra mención',fmen==='msr'?'Con mención y sin respuesta':fmen==='si'?'Con mención':fmen==='no'?'Sin mención':'Todas'],['Sucursal',plaza||'Todas'],['Persona mencionada',person||'Todas'],['Búsqueda',q||'—'],['Orden',$('osort').selectedOptions[0]?.textContent||''],['Archivo origen',fileName],['Fecha de corte',fmtD(REF)],['Registros exportados',String(listRows.length)]];}
+function filtrosTxt(){return [['Pestaña',view==='TODAS'?'Ambas':view==='CDMX'?'CDMX':'Centro'],['Año',fy||'Todos'],['Mes',fm?MESL[fm-1]:'Todos'],['Detonadas en',frg?($('frg').selectedOptions[0]?.textContent+' (desde '+fmtD(rgCut())+')'):'Todo el periodo'],['1ra mención',fmen==='msr'?'Con mención y sin respuesta':fmen==='si'?'Con mención':fmen==='no'?'Sin mención':'Todas'],['Sucursal',plaza||'Todas'],['Persona mencionada',person||'Todas'],['Ingeniero',selEng?engName(selEng):'Todos'],['Búsqueda',q||'—'],['Orden',$('osort').selectedOptions[0]?.textContent||''],['Archivo origen',fileName],['Fecha de corte',fmtD(REF)],['Registros exportados',String(listRows.length)]];}
 async function exportar(){
   if(typeof XLSX==='undefined'){xmsg('No se pudo cargar el generador de Excel (revisa tu conexión a internet).',true);return;}
   if(!listRows.length){xmsg('No hay detonaciones con los filtros actuales para exportar.',true);return;}
@@ -551,7 +577,26 @@ async function exportar(){
 }
 function selectOT(ot,scroll){selOT=ot;for(const b of document.querySelectorAll('.oi')){const on=b.dataset.o===ot;b.classList.toggle('sel',on);b.setAttribute('aria-selected',on);}
   $('oficha').innerHTML=ficha(listRows.find(x=>x.ot===ot));if(scroll&&innerWidth<900)$('oficha').scrollIntoView({behavior:'smooth',block:'start'});}
-function render(){enrich();renderFilters();const rows=rowsFor();$('sub').textContent=`Archivo: ${fileName} · pestañas CDMX y CENTRO`;renderTabs();renderKpis(rows);renderBars(rows);renderAge(rows);renderPpl(rows);drawChart();renderTable(rows);
+const TEAM=['Victor Rios','Alan Alvarez','Cristian Jaime','Magaly Flores','Diana Perez','Carlos Cardenas','Carlos Jardon'];
+let selEng=null;
+const ENG_EXCL=new Set(['david gibran','david gibran gonzalez']);
+const SILH='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12" fill="currentColor"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z" fill="currentColor"/></svg>';
+function engGroups(rows){
+  const g=new Map();TEAM.forEach(n=>g.set(nkey(n),{name:n,rows:[]}));
+  const none={name:'Sin asignar',rows:[],none:true};
+  rows.forEach(r=>{if(!r.res){none.rows.push(r);return;}const k=nkey(r.ing)||'sin nombre';if(!g.has(k))g.set(k,{name:r.ing||'Sin nombre',rows:[]});g.get(k).rows.push(r);});
+  const a=[...g.values()].filter(x=>!ENG_EXCL.has(nkey(x.name))&&![...ENG_EXCL].some(e=>nkey(x.name).startsWith(e))).sort((x,y)=>y.rows.length-x.rows.length||x.name.localeCompare(y.name,'es'));
+  return [...a,none];}
+function renderEngs(rows){
+  const gs=engGroups(rows);const tot=rows.filter(r=>r.res).length;
+  $('egh').textContent=`${tot} OT${tot===1?'':'s'} con Req Serv · ${gs[gs.length-1].rows.length} sin asignar · toca una foto para ver sus OTs en el detalle`;
+  $('egrid').innerHTML=gs.map(g=>{const k=g.none?'__none':nkey(g.name);const f=g.none?null:photoFor(g.name);
+    return `<button class="eg${g.none?' none':''}${selEng===k?' sel':''}${g.rows.length?'':' zero'}" data-e="${esc(k)}" aria-pressed="${selEng===k}">
+      <span class="egp">${f?`<img src="${f}" alt="">`:g.none?`<span class="sil">${SILH}</span>`:`<span class="sil ini">${esc(ini(g.name))}</span>`}<b class="egc">${g.rows.length}</b></span>
+      <span class="egn">${esc(g.name)}</span><span class="egs">${g.none?'sin respuesta':'Req Serv'}</span></button>`;}).join('');
+  $('edet').innerHTML='';}
+const engName=k=>k==='__none'?'Sin asignar':(TEAM.find(n=>nkey(n)===k)||[...data.CDMX,...data.CENTRO].find(r=>nkey(r.ing)===k)?.ing||k);
+function render(){enrich();renderFilters();const rows=rowsFor();$('sub').textContent=`Archivo: ${fileName} · pestañas CDMX y CENTRO`;renderTabs();renderKpis(rows);renderEngs(rows);renderBars(rows);renderAge(rows);renderPpl(rows);drawChart();renderTable(rows);
   try{localStorage.setItem('ot-tab',view)}catch(e){}}
 const sub=()=>{const r=rowsFor();renderBars(r);renderPpl(r);renderTable(r);};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;view=b.dataset.k;person=null;render();});
@@ -560,8 +605,9 @@ $('fsuc').addEventListener('change',e=>{plaza=e.target.value||null;render();});
 $('ppl').addEventListener('click',e=>{const b=e.target.closest('.bar');if(!b)return;person=person===b.dataset.u?null:b.dataset.u;sub();});
 $('sqrt').addEventListener('change',drawAge);
 $('agesvg').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;q='';$('q').value='';person=null;selOT=b.dataset.o;renderTable(rowsFor());document.querySelector('.md').scrollIntoView({behavior:'smooth',block:'start'});});
-$('chip').addEventListener('click',e=>{const c=e.target.closest('[data-clr]');if(!c)return;if(c.dataset.clr==='p'){plaza=null;render();return;}person=null;sub();});
+$('chip').addEventListener('click',e=>{const c=e.target.closest('[data-clr]');if(!c)return;if(c.dataset.clr==='e'){selEng=null;renderEngs(rowsFor());renderTable(rowsFor());return;}if(c.dataset.clr==='p'){plaza=null;render();return;}person=null;sub();});
 $('osort').addEventListener('change',()=>renderTable(rowsFor()));
+$('egrid').addEventListener('click',e=>{const b=e.target.closest('.eg');if(!b)return;selEng=selEng===b.dataset.e?null:b.dataset.e;q='';$('q').value='';person=null;selOT=null;renderEngs(rowsFor());renderTable(rowsFor());if(selEng)document.querySelector('.md').closest('.card').scrollIntoView({behavior:'smooth',block:'start'});});
 $('xbtn').addEventListener('click',exportar);
 $('oseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmen=b.dataset.v;person=null;render();});
 $('olist').addEventListener('click',e=>{const b=e.target.closest('.oi');if(b)selectOT(b.dataset.o,true);});
@@ -571,7 +617,7 @@ $('fy').addEventListener('change',e=>{fy=e.target.value;render();});
 $('fm').addEventListener('change',e=>{fm=e.target.value;render();});
 $('frg').addEventListener('change',e=>{frg=e.target.value;render();});
 $('fmen').addEventListener('change',e=>{fmen=e.target.value;person=null;render();});
-$('freset').addEventListener('click',()=>{frg='';fy='';fm='';fmen='';plaza=null;person=null;q='';$('q').value='';render();});
+$('freset').addEventListener('click',()=>{selEng=null;frg='';fy='';fm='';fmen='';plaza=null;person=null;q='';$('q').value='';render();});
 $('file').addEventListener('change',e=>{if(e.target.files[0])readFile(e.target.files[0]);e.target.value='';});
 const dz=$('drop');dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click();}});
 ['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on');}));
