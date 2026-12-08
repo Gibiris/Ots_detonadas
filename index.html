@@ -358,6 +358,14 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
 .dlist{display:grid;gap:6px;max-height:50vh;overflow:auto}
 .drow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04)}
 .drow span{display:grid;min-width:0}.drow small{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.entb{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:transparent;color:#39ff7a;cursor:pointer;padding:0;margin-right:4px;filter:drop-shadow(0 0 4px rgba(57,255,122,.6))}
+.entb:hover{border-color:rgba(57,255,122,.5);background:rgba(57,255,122,.12)}
+.entb.on{background:rgba(57,255,122,.18);border-color:#39ff7a}
+.entb:focus-visible{outline:2px solid #39ff7a;outline-offset:1px}
+.manq{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:rgba(57,255,122,.08);border:1px solid rgba(57,255,122,.3);font-size:13px;color:#b9ffd0}
+.xdel{margin-top:6px;justify-content:center}
+.mf input[type=datetime-local]{color-scheme:dark}
 </style></head><body>
 <header class="band">
   <div><h1 id="title">DETONACIONES RECIBIDAS</h1><p class="tag">IMP_CONECTIVIDAD_CDMX</p><p class="sub" id="sub">Cargando…</p>
@@ -520,7 +528,7 @@ function barRows(el,entries,sel,attr,cls=()=>''){const mx=Math.max(1,...entries.
 function renderBars(){const rows=(view==='TODAS'?[...data.CDMX,...data.CENTRO]:data[view]).filter(r=>inPeriod(r,true));const m={};rows.forEach(r=>m[r.plaza]=(m[r.plaza]||0)+1);barRows($('bars'),Object.entries(m).sort((x,y)=>y[1]-x[1]),plaza,'p');}
 let ageRows=[],trkRows=[],REF=null;
 const DAY=864e5;
-function enrich(){
+function enrich(){if(typeof applyMan==='function')applyMan([...data.CDMX,...data.CENTRO]);
   const m=String(fileName).match(/(20\d{2})(\d{2})(\d{2})/);
   const all=[...data.CDMX,...data.CENTRO];
   if(m)REF=new Date(+m[1],+m[2]-1,+m[3],23,59);else{const ds=all.flatMap(r=>[r.fecha,r.fmen]).filter(Boolean);REF=ds.length?new Date(Math.max(...ds)):new Date();}
@@ -596,7 +604,7 @@ function stepper(x){
       h+=`<li class="st det${r0?' rd':''}"><span class="dot"></span><div><b class="${r0?'or':''}">${r0?'Redetonación':'Detonación'}</b><span>${fmtDT(e.d)}</span>${x.reenv?`<small>Calculada con ${x.detSrc==='mención'?'fecha de mención − días hasta mención':'fecha de corte − días totales'}</small>`:''}${x.baseRedet&&!r0?'<small>Detonación original calculada; el correo recibido es una redetonación</small>':''}</div></li>`;}
     else if(e.k==='redet')h+=`<li class="st rd"><span class="dot"></span><div><b class="or">Redetonación${nR>1?' '+e.n:''}</b><span>${fmtDT(e.d)}</span></div></li>`;
     else if(e.k==='men'){fhUsed=true;h+=`<li class="st men"><span class="dot"></span><div><b class="c">1ra mención</b><span>${fmtDT(x.fmen)}</span>${x.ppl.length?`<div class="tags">${x.ppl.map(p=>`<em>@${esc(p)}</em>`).join('')}</div>`:''}${fh}</div></li>`;}
-    else if(e.k==='ent')h+=`<li class="st ent"><span class="dot"></span><div><b class="pu">Entrega</b><span>${fmtDT(x.fent)}</span>${x.entBy?`<div class="fhub"><span><i>Avisó entrega</i>${esc(x.entBy)}</span></div>`:''}</div></li>`;
+    else if(e.k==='ent')h+=`<li class="st ent"><span class="dot"></span><div><b class="pu">Entrega${x.manual&&x.entBy==='Registro manual'?' (registro manual)':''}</b><span>${fmtDT(x.fent)}</span>${x.entBy?`<div class="fhub"><span><i>Avisó entrega</i>${esc(x.entBy)}</span></div>`:''}</div></li>`;
     else if(e.k==='res')h+=`<li class="st res"><span class="dot"></span>${avatar(x.ing,'av')}<div><b class="gr">Respuesta con recursos</b><span>${fmtDT(x.fres)}${x.ing?` · ${esc(x.ing)}`:''}</span><div class="tags">${x.req?`<em class="g">Req Serv ${esc(x.req)}</em>`:''}</div></div></li>`;
   });
   if(!fhUsed&&fh)h=h.replace('</div></li>',fh+'</div></li>');
@@ -606,6 +614,7 @@ function stepper(x){
   h+=`<li class="st cut ${hot?'hot':''}"><span class="dot"></span><div><b class="${hot?'r':''}">${x.ent?'Entregada · corte '+fmtD(REF):x.res?'Pendiente de entrega':'Pendiente de respuesta con recursos'}</b><span>${x.ent?'':'Corte '+fmtD(REF)+' · '}<b class="big ${hot?'r':''}">${x.dtot??'—'}</b> días totales</span>${pend?`<div class="tags">${pend}</div>`:''}</div></li>`;
   return h+'</ol>';}
 function engCard(x){
+  if(x.manual&&!x._o?.res)return `<section class="eng man"><span class="avb ini">✓</span><div><span class="el">Entrega registrada manualmente</span><b>Entregada</b><span class="es"><i class="led g"></i>${fmtDT(new Date(x.manual.fent))}</span></div></section>`;
   if(!x.res)return `<section class="eng none"><span class="avb ini">?</span><div><span class="el">Respuesta con recursos</span><b>Aún sin ingeniero asignado</b><span class="es"><i class="led y"></i>Pendiente</span></div></section>`;
   const days=dd(x.det,x.fres);
   return `<section class="eng">${avatar(x.ing,'avb')}<div><span class="el">Ingeniero que respondió con recursos</span><b>${esc(x.ing||'Sin nombre')}</b>
@@ -617,7 +626,7 @@ function ficha(x){
   <h3 class="fn">${esc(x.cli)}${x.fixed?' <span class="warn" title="Cliente tomado del asunto">*</span>':''}</h3>
   <p class="fm">${esc(x.plaza)} · ID ${esc(x.id||'—')} · ${x.sheet==='CDMX'?'CDMX':'Centro'}</p>${(x.tipo||x.serv||x.cap)?`<div class="srv">${x.tipo?`<span><i>Tipo de servicio</i><b>${esc(x.tipo)}</b></span>`:''}${x.serv?`<span><i>Servicio</i><b>${esc(x.serv)}</b></span>`:''}${x.cap?`<span><i>Capacidad</i><b class="cp">${esc(x.cap)}</b></span>`:''}</div>`:''}${x.movs?`<p class="mv"><span class="mvi">${(x.redets||[]).length?'↻':'•'}</span>${esc(x.movs)}</p>`:''}
   ${stepper(x)}
-  <dl class="fd"><dt>${x.nrows>1?'Último correo':'Fecha del correo'}</dt><dd>${fmtDT(x.nrows>1?x.lastMail:x.fecha)}${x.nrows>1?` <span class="warn">(${x.nrows} correos de esta OT)</span>`:''}${x.reenv?' <span class="warn">(reenvío posterior)</span>':''}</dd><dt>Remitente</dt><dd>${esc(x.rem||'—')}</dd><dt>Asunto</dt><dd>${esc(x.asunto)}</dd></dl>${engCard(x)}`;}
+  ${x.manual?`<p class="manq"><i class="led g"></i>Marcada como entregada manualmente · entrega ${fmtDT(new Date(x.manual.fent))}</p>`:''}<dl class="fd"><dt>${x.nrows>1?'Último correo':'Fecha del correo'}</dt><dd>${fmtDT(x.nrows>1?x.lastMail:x.fecha)}${x.nrows>1?` <span class="warn">(${x.nrows} correos de esta OT)</span>`:''}${x.reenv?' <span class="warn">(reenvío posterior)</span>':''}</dd><dt>Remitente</dt><dd>${esc(x.rem||'—')}</dd><dt>Asunto</dt><dd>${esc(x.asunto)}</dd></dl>${engCard(x)}`;}
 let listRows=[];
 function renderTable(rows){
   const [k,d]=SORTS[$('osort').value]||SORTS.dtot;
@@ -627,7 +636,7 @@ function renderTable(rows){
    $('cA').textContent=base.length;$('cS').textContent=base.filter(x=>x.men).length;$('cN').textContent=base.filter(x=>!x.men).length;$('cX').textContent=base.filter(x=>!x.men&&!x.res&&!x.ent).length;
    for(const b of document.querySelectorAll('#oseg button'))b.setAttribute('aria-pressed',b.dataset.v===fmen);}
   listRows=r;if(!r.some(x=>x.ot===selOT))selOT=r[0]?.ot??null;
-  $('olist').innerHTML=r.length?r.map(x=>{const hot=!x.men&&(x.dtot??0)>=15;const hot2=!x.res&&(x.dtot??0)>=15;return `<div class="oi${x.ot===selOT?' sel':''}" data-o="${esc(x.ot)}" role="option" tabindex="-1" aria-selected="${x.ot===selOT}"><span class="oc"><span class="mono">${esc(x.ot)}</span><span class="ocl">${esc(x.cli)}</span><span class="ops">${esc(x.plaza)}${(x.redets||[]).length?` · <b class="rdt">Redetonación${x.redets.length>1?" ×"+x.redets.length:""}</b>`:""}</span></span><span class="od${hot2?' r':''}">${x.dtot??'—'} d<button class="del" type="button" data-del="${esc(x.ot)}" title="Eliminar registro" aria-label="Eliminar ${esc(x.ot)}">${TRASH}</button><span class="leds"><i class="led ${x.men?'g':'y'}" title="1ra mención: ${x.men?'sí':'no'}"></i><i class="led ${x.res?'g':'y'}" title="Respuesta con recursos (Req Serv): ${x.res?'sí':'no'}"></i><i class="led ${x.ent?'g':'y'}" title="Entrega: ${x.ent?'sí':'pendiente'}"></i></span></span></div>`;}).join(''):'<p class="empty">No hay detonaciones con ese filtro</p>';
+  $('olist').innerHTML=r.length?r.map(x=>{const hot=!x.men&&(x.dtot??0)>=15;const hot2=!x.res&&(x.dtot??0)>=15;return `<div class="oi${x.ot===selOT?' sel':''}" data-o="${esc(x.ot)}" role="option" tabindex="-1" aria-selected="${x.ot===selOT}"><span class="oc"><span class="mono">${esc(x.ot)}</span><span class="ocl">${esc(x.cli)}</span><span class="ops">${esc(x.plaza)}${(x.redets||[]).length?` · <b class="rdt">Redetonación${x.redets.length>1?" ×"+x.redets.length:""}</b>`:""}</span></span><span class="od${hot2?' r':''}">${x.dtot??'—'} d<button class="del" type="button" data-del="${esc(x.ot)}" title="Eliminar registro" aria-label="Eliminar ${esc(x.ot)}">${TRASH}</button><button class="entb${x.manual?' on':''}" type="button" data-ent="${esc(x.ot)}" title="${x.manual?'Entregada manualmente · tocar para quitar':'Marcar como entregada'}" aria-label="Marcar ${esc(x.ot)} como entregada">${ARROW}</button><span class="leds"><i class="led ${x.men?'g':'y'}" title="1ra mención: ${x.men?'sí':'no'}"></i><i class="led ${x.res?'g':'y'}" title="Respuesta con recursos (Req Serv): ${x.res?'sí':'no'}"></i><i class="led ${x.ent?'g':'y'}" title="Entrega: ${x.ent?'sí':'pendiente'}"></i></span></span></div>`;}).join(''):'<p class="empty">No hay detonaciones con ese filtro</p>';
   $('oficha').innerHTML=ficha(r.find(x=>x.ot===selOT));
   $('chip').innerHTML=(selEng?`<button class="chip" data-clr="e">${selEng==='__none'?'Sin asignar':'Ingeniero: '+esc(engName(selEng))} ✕</button> `:'')+(plaza?`<button class="chip" data-clr="p">Sucursal: ${esc(plaza)} ✕</button> `:'')+(person?`<button class="chip" data-clr="u">Persona: ${esc(person)} ✕</button>`:'');
   const fx=rows.some(x=>x.fixed);
@@ -639,7 +648,7 @@ function filtrosTxt(){return [['Pestaña',view==='TODAS'?'Ambas':view==='CDMX'?'
 async function exportar(){
   if(typeof XLSX==='undefined'){xmsg('No se pudo cargar el generador de Excel (revisa tu conexión a internet).',true);return;}
   if(!listRows.length){xmsg('No hay detonaciones con los filtros actuales para exportar.',true);return;}
-  const rows=listRows.map(x=>({'Pestaña':x.sheet==='CDMX'?'CDMX':'CENTRO','OT':x.ot,'Detonación':x.det||'','Fecha correo':x.fecha||'','Cliente':x.cli,'No. sucursal':x.snum||'','Sucursal':x.sname,'ID MCA':x.id,'1ra mención':x.men?'Sí':'No','Personas mencionadas':x.ppl.join(', '),'Fecha 1ra mención':x.fmen||'','Días hasta mención':x.dmen??'','Días totales OT':x.dtot??'','Ingeniero que responde':x.ing,'Req Serv':x.req,'Fecha respuesta':x.fres||'','Redetonaciones':(x.redets||[]).map(fmtDT).join(', '),'Movimientos de la OT':x.movs,'Tipo de servicio':x.tipo||'','Servicio':x.serv||'','Capacidad':x.cap||'','Nodo / Hub':x.hub||'','Solicita folio':x.folio||'','Avisa entrega':x.entBy||'','Fecha aviso entrega':x.fent||'','Estado':x.men?'Con mención':((x.dtot??0)>=15?'Sin mención (+15 días)':'Sin mención'),'Remitente':x.rem,'Asunto':x.asunto}));
+  const rows=listRows.map(x=>({'Pestaña':x.sheet==='CDMX'?'CDMX':'CENTRO','OT':x.ot,'Detonación':x.det||'','Fecha correo':x.fecha||'','Cliente':x.cli,'No. sucursal':x.snum||'','Sucursal':x.sname,'ID MCA':x.id,'1ra mención':x.men?'Sí':'No','Personas mencionadas':x.ppl.join(', '),'Fecha 1ra mención':x.fmen||'','Días hasta mención':x.dmen??'','Días totales OT':x.dtot??'','Ingeniero que responde':x.ing,'Req Serv':x.req,'Fecha respuesta':x.fres||'','Redetonaciones':(x.redets||[]).map(fmtDT).join(', '),'Movimientos de la OT':x.movs,'Tipo de servicio':x.tipo||'','Servicio':x.serv||'','Capacidad':x.cap||'','Nodo / Hub':x.hub||'','Solicita folio':x.folio||'','Avisa entrega':x.entBy||'','Fecha aviso entrega':x.fent||'','Entrega manual':x.manual?'Sí':'','Estado':x.men?'Con mención':((x.dtot??0)>=15?'Sin mención (+15 días)':'Sin mención'),'Remitente':x.rem,'Asunto':x.asunto}));
   const ws=XLSX.utils.json_to_sheet(rows,{cellDates:true,dateNF:'dd/mm/yyyy hh:mm'});
   ws['!cols']=[8,12,17,17,38,12,22,14,11,34,17,12,12,22,12,17,22,36,22,24,40,14,26,30,30,17,30,70].map(w=>({wch:w}));
   ws['!autofilter']={ref:ws['!ref']};
@@ -664,7 +673,7 @@ const SILH='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" 
 function engGroups(rows){
   const g=new Map();TEAM.forEach(n=>g.set(nkey(n),{name:n,rows:[]}));
   const none={name:'Sin asignar',rows:[],none:true};
-  rows.forEach(r=>{if(!r.res){none.rows.push(r);return;}const k=nkey(r.ing)||'sin nombre';if(!g.has(k))g.set(k,{name:r.ing||'Sin nombre',rows:[]});g.get(k).rows.push(r);});
+  rows.forEach(r=>{if(r.manual&&!r._o?.res)return;if(!r.res){none.rows.push(r);return;}const k=nkey(r.ing)||'sin nombre';if(!g.has(k))g.set(k,{name:r.ing||'Sin nombre',rows:[]});g.get(k).rows.push(r);});
   const a=[...g.values()].filter(x=>!ENG_EXCL.has(nkey(x.name))&&![...ENG_EXCL].some(e=>nkey(x.name).startsWith(e))).sort((x,y)=>y.rows.length-x.rows.length||x.name.localeCompare(y.name,'es'));
   return [...a,none];}
 function renderEngs(rows){
@@ -691,11 +700,11 @@ $('osort').addEventListener('change',()=>renderTable(rowsFor()));
 $('egrid').addEventListener('click',e=>{const b=e.target.closest('.eg');if(!b)return;selEng=selEng===b.dataset.e?null:b.dataset.e;q='';$('q').value='';person=null;selOT=null;renderEngs(rowsFor());renderTable(rowsFor());if(selEng)document.querySelector('.md').closest('.card').scrollIntoView({behavior:'smooth',block:'start'});});
 $('xbtn').addEventListener('click',exportar);
 $('oseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fmen=b.dataset.v;person=null;render();});
-$('olist').addEventListener('click',e=>{const d=e.target.closest('.del');if(d){e.stopPropagation();askDelete(d.dataset.del);return;}const b=e.target.closest('.oi');if(b)selectOT(b.dataset.o,true);});
+$('olist').addEventListener('click',e=>{const en=e.target.closest('.entb');if(en){e.stopPropagation();askEntrega(en.dataset.ent);return;}const d=e.target.closest('.del');if(d){e.stopPropagation();askDelete(d.dataset.del);return;}const b=e.target.closest('.oi');if(b)selectOT(b.dataset.o,true);});
 $('mc').addEventListener('click',closeModal);
 $('mo').addEventListener('click',()=>{if(mdlAct?.view){closeModal();return;}modalOk();});
 $('mdl').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Enter'&&e.target.tagName==='INPUT')modalOk();});
-$('mdl').addEventListener('click',e=>{const r=e.target.closest('[data-rest]');if(r){askRestore(r.dataset.rest);return;}if(e.target.id==='mdl')closeModal();});
+$('mdl').addEventListener('click',e=>{if(e.target.closest('#xdel')){exportDel();return;}const r=e.target.closest('[data-rest]');if(r){askRestore(r.dataset.rest);return;}if(e.target.id==='mdl')closeModal();});
 $('trashbtn').addEventListener('click',showTrash);
 $('olist').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const i=listRows.findIndex(x=>x.ot===selOT),n=listRows[Math.min(listRows.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)))];if(n){selectOT(n.ot);document.querySelector('.oi.sel')?.scrollIntoView({block:'nearest'});}});
 $('q').addEventListener('input',e=>{q=e.target.value;renderTable(rowsFor());});
@@ -722,11 +731,12 @@ let DEL=new Map(),dbNS,delRef=null,cfgRef=null;
 const TRASH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>';
 function delLocalLoad(){try{DEL=new Map(Object.entries(JSON.parse(localStorage.getItem('ot-borrados')||'{}')));}catch(e){}}
 function afterDelChange(){$('delcnt').textContent=DEL.size;if(!$('main').hidden)render();}
-(async()=>{
+(async()=>{await null;
   if(typeof window.claude?.use==='function'){try{dbNS=await window.claude.use('db');}catch(e){dbNS=null;}}
-  if(dbNS){delRef=dbNS.doc('app/borrados');cfgRef=dbNS.doc('cfg/pw');
+  if(dbNS){delRef=dbNS.doc('app/borrados');cfgRef=dbNS.doc('cfg/pw');manRef=dbNS.doc('app/entregas');
+    manRef.onSnapshot(s=>{const o=s.exists?(s.data().ots||{}):{};MAN=new Map(Object.entries(o));if(!$('main').hidden)render();},()=>{});
     delRef.onSnapshot(s=>{const o=s.exists?(s.data().ots||{}):{};DEL=new Map(Object.entries(o));afterDelChange();},()=>{});}
-  else{dbNS=null;delLocalLoad();afterDelChange();}
+  else{dbNS=null;delLocalLoad();manLocalLoad();afterDelChange();}
 })();
 async function saveDel(mut){
   if(delRef){const s=await delRef.get();const o={...(s.exists?(s.data().ots||{}):{})};mut(o);await delRef.set({ots:o});DEL=new Map(Object.entries(o));}
@@ -738,15 +748,15 @@ const PW_FIXED={salt:'ot',hash:'1935f3dd908fa2e7e6f97caeee102f3333d117c77f261b1a
 async function getPw(){return PW_FIXED;}
 let mdlAct=null;
 function modal({title,text,create,okLabel,danger,onOk}){
-  $('mt').textContent=title;$('mp').textContent=text;$('me').textContent='';
-  $('mf').innerHTML=create?'<label>Crea una contraseña<input type="password" id="pw1" autocomplete="new-password"></label><label>Repítela<input type="password" id="pw2" autocomplete="new-password"></label>':'<label>Contraseña<input type="password" id="pw1" autocomplete="current-password"></label>';
-  $('mo').textContent=okLabel;$('mo').className=danger?'mok danger':'mok';mdlAct={create,onOk};$('mdl').hidden=false;setTimeout(()=>$('pw1').focus(),30);}
-function closeModal(){$('mdl').hidden=true;mdlAct=null;}
+  $('mc').hidden=false;$('mt').textContent=title;$('mp').textContent=text;$('me').textContent='';
+  $('mf').innerHTML=(arguments[0].extra||'')+(create?'<label>Crea una contraseña<input type="password" id="pw1" autocomplete="new-password"></label><label>Repítela<input type="password" id="pw2" autocomplete="new-password"></label>':'<label>Contraseña<input type="password" id="pw1" autocomplete="current-password"></label>');
+  $('mo').textContent=okLabel;$('mo').className=danger?'mok danger':'mok';mdlAct={create,onOk,hash:arguments[0].hash};$('me').style.color='';$('mdl').hidden=false;setTimeout(()=>$('pw1').focus(),30);}
+function closeModal(){$('mdl').hidden=true;$('mc').hidden=false;mdlAct=null;}
 async function modalOk(){if(!mdlAct)return;const p1=$('pw1').value;
   try{$('mo').disabled=true;
-    {const c=await getPw();if(!c||await sha(c.salt+'|'+p1)!==c.hash){$('me').textContent='Contraseña incorrecta.';$('pw1').select();return;}}
+    {const c=mdlAct.hash||await getPw();if(!c||await sha(c.salt+'|'+p1)!==c.hash){$('me').textContent='Contraseña incorrecta.';$('pw1').select();return;}}
     await mdlAct.onOk();closeModal();
-  }catch(e){$('me').textContent='No se pudo guardar. Revisa que tengas permiso de edición en este dashboard.';}
+  }catch(e){$('me').textContent=e&&e.msg?e.msg:'No se pudo guardar. Revisa que tengas permiso de edición en este dashboard.';}
   finally{$('mo').disabled=false;}}
 async function askDelete(ot){const x=listRows.find(r=>r.ot===ot);
   modal({title:'Eliminar registro',text:`${ot}${x?' · '+x.cli:''} dejará de aparecer en el dashboard, también al cargar nuevos Excel. Puedes recuperarlo en "Eliminados".`,create:false,okLabel:'Eliminar',danger:true,
@@ -755,8 +765,47 @@ function showTrash(){
   const a=[...DEL.entries()].sort((x,y)=>(y[1].at||'').localeCompare(x[1].at||''));
   $('mt').textContent=`Eliminados (${a.length})`;$('mp').textContent=a.length?'Toca "Recuperar" para que la OT vuelva a aparecer.':'No hay registros eliminados.';$('me').textContent='';
   $('mf').innerHTML=a.length?`<div class="dlist">${a.map(([ot,v])=>`<div class="drow"><span><b class="mono">${esc(ot)}</b><small>${esc(v.cli||'')}${v.at?' · eliminado '+fmtD(new Date(v.at)):''}</small></span><button class="chip" data-rest="${esc(ot)}" type="button">Recuperar</button></div>`).join('')}</div>`:'';
-  $('mo').textContent='Cerrar';$('mo').className='mok';mdlAct={view:true};$('mdl').hidden=false;}
+  $('mf').innerHTML+=a.length?'<button type="button" class="xbtn xdel" id="xdel">Exportar eliminados a Excel</button>':'';$('me').style.color='';
+  $('mo').textContent='Cerrar';$('mo').className='mok';mdlAct={view:true};$('mc').hidden=true;$('mdl').hidden=false;}
 function askRestore(ot){modal({title:'Recuperar registro',text:`${ot} volverá a aparecer en el dashboard.`,create:false,okLabel:'Recuperar',onOk:()=>saveDel(o=>{delete o[ot];})});}
+
+let MAN=new Map(),manRef=null;
+const PW_ENT={salt:'ot',hash:'bfeb2cfe2b864e02176aaf98e51cab79c6f85a05f89679068f892acd7a3629d0'};
+const ARROW='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="m13 6 6 6-6 6"/></svg>';
+function manLocalLoad(){try{MAN=new Map(Object.entries(JSON.parse(localStorage.getItem('ot-entregas')||'{}')));}catch(e){}}
+async function saveMan(mut){
+  if(manRef){const s=await manRef.get();const o={...(s.exists?(s.data().ots||{}):{})};mut(o);await manRef.set({ots:o});MAN=new Map(Object.entries(o));}
+  else{const o=Object.fromEntries(MAN);mut(o);localStorage.setItem('ot-entregas',JSON.stringify(o));MAN=new Map(Object.entries(o));}
+  if(!$('main').hidden)render();}
+function applyMan(all){all.forEach(r=>{
+  if(!r._o)r._o={men:r.men,res:r.res,ent:r.ent,fent:r.fent,entBy:r.entBy};
+  Object.assign(r,r._o);r.manual=null;
+  const m=MAN.get(r.ot);if(m){r.manual=m;r.men=true;r.res=true;r.ent=true;if(!r._o.ent||!r._o.fent){r.fent=new Date(m.fent);r.entBy='Registro manual';}}});}
+function toLocalInput(d){const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;}
+function askEntrega(ot){const x=listRows.find(r=>r.ot===ot);const cur=MAN.get(ot);
+  if(cur){modal({title:'Quitar entrega manual',text:`${ot}${x?' · '+x.cli:''} está marcada como entregada el ${fmtDT(new Date(cur.fent))}. ¿Quitar ese registro?`,okLabel:'Quitar registro',danger:true,hash:PW_ENT,
+    onOk:()=>saveMan(o=>{delete o[ot];})});return;}
+  modal({title:'Marcar como entregada',text:`${ot}${x?' · '+x.cli:''} quedará con los tres LEDs en verde y con la fecha de entrega que elijas.`,okLabel:'Marcar entregada',hash:PW_ENT,
+    extra:`<label>Fecha de entrega<input type="datetime-local" id="fentIn" value="${toLocalInput(new Date())}"></label>`,
+    onOk:async()=>{const v=$('fentIn').value;const d=v?new Date(v):null;if(!d||isNaN(d))throw {msg:'Elige una fecha de entrega.'};
+      await saveMan(o=>{o[ot]={fent:d.toISOString(),cli:x?.cli||'',sheet:x?.sheet||'',at:new Date().toISOString()};});}});}
+async function saveWb(wb,filename,say){
+  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
+  if(dlNS){try{await dlNS.save({filename,data:new Blob([buf])});say(`Excel listo (${filename}).`);}
+    catch(e){const c=e&&e.code;say(c==='declined'?'Descarga cancelada.':c==='rate_limited'?'Ya hay una descarga pendiente; intenta de nuevo en un momento.':c==='host_unavailable'?'Esta app no puede guardar archivos; abre el dashboard en un navegador o computadora.':'No se pudo descargar el archivo aquí.',c!=='declined');}}
+  else if(window.claude&&dlNS===undefined)say('Preparando la descarga, intenta de nuevo en un segundo.',true);
+  else{try{XLSX.writeFile(wb,filename,{cellDates:true});say(`Excel listo (${filename}).`);}catch(e){say('No se pudo descargar el archivo en este navegador.',true);}}}
+async function exportDel(){
+  const say=(t,err)=>{$('me').textContent=t;$('me').style.color=err?'#ff8a80':'#b9ffd0';};
+  if(typeof XLSX==='undefined'){say('No se pudo cargar el generador de Excel (revisa tu conexión a internet).',true);return;}
+  if(!DEL.size){say('No hay registros eliminados para exportar.',true);return;}
+  const all=[...data.CDMX,...data.CENTRO];
+  const rows=[...DEL.entries()].sort((a,b)=>(b[1].at||'').localeCompare(a[1].at||'')).map(([ot,v])=>{const x=all.find(r=>r.ot===ot);
+    return {'OT':ot,'Cliente':v.cli||x?.cli||'','Pestaña':(v.sheet||x?.sheet||'')==='CDMX'?'CDMX':(v.sheet||x?.sheet)?'CENTRO':'','No. sucursal':x?.snum||'','Sucursal':x?.sname||'','Detonación':x?.det||'','Días totales OT':x?.dtot??'','Fecha de eliminación':v.at?new Date(v.at):'','En el Excel cargado':x?'Sí':'No'};});
+  const ws=XLSX.utils.json_to_sheet(rows,{cellDates:true,dateNF:'dd/mm/yyyy hh:mm'});ws['!cols']=[12,40,10,12,22,17,14,20,18].map(w=>({wch:w}));ws['!autofilter']={ref:ws['!ref']};
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Eliminados');
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  await saveWb(wb,`ots_eliminadas_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.xlsx`,say);}
 
 loadSeed();showDash(false);
 }
