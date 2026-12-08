@@ -318,6 +318,20 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
 .seg.p .ln{background:#c58bff;box-shadow:0 0 10px rgba(197,139,255,.55)}
 .st.ent .fhub{background:rgba(197,139,255,.07);border-color:rgba(197,139,255,.25)}
 .ledleg .leds .led:nth-child(3){background:#ffd23f}
+
+.srv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:8px;margin:-4px 0 12px;align-items:stretch}
+.srv span{display:grid;gap:2px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);min-width:0}
+.srv i{font-style:normal;font-size:11px;color:var(--mute)}
+.srv b{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.srv b.cp{color:var(--acc);text-shadow:0 0 8px rgba(62,232,255,.4);white-space:nowrap}
+@media(max-width:600px){.srv{grid-template-columns:minmax(0,1fr) auto}.srv span:nth-child(2){grid-column:1/-1;grid-row:2}}
+
+.seg3{flex-wrap:wrap!important}
+.seg3 .ssb{border-color:rgba(255,210,63,.35)}
+.seg3 .ssb[aria-pressed=true]{background:rgba(255,210,63,.14);border-color:#ffd23f;box-shadow:0 0 12px rgba(255,210,63,.3)}
+.seg3 .ssb[aria-pressed=true] span:last-child{background:rgba(255,210,63,.25)}
+.seg3 .ssb .leds{gap:3px}.seg3 .ssb .led{width:8px;height:8px}
+.seg3 .ssb .leds{display:inline-flex!important;flex-direction:row;background:none!important;padding:0!important;min-width:0!important;height:auto!important}
 </style></head><body>
 <header class="band">
   <div><h1 id="title">DETONACIONES RECIBIDAS</h1><p class="tag">IMP_CONECTIVIDAD_CDMX</p><p class="sub" id="sub">Cargando…</p>
@@ -340,7 +354,7 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
     <label>Mes<select id="fm"></select></label>
     <label>Detonadas en<select id="frg"><option value="">Todo</option><option value="1">Último mes</option><option value="2">Últimos 2 meses</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option></select></label>
     <label>Sucursal<select id="fsuc"></select></label>
-    <label>1ra mención<select id="fmen"><option value="">Todas</option><option value="si">Con mención</option><option value="no">Sin mención</option><option value="msr">Mención sin respuesta</option></select></label>
+    <label>1ra mención<select id="fmen"><option value="">Todas</option><option value="si">Con mención</option><option value="no">Sin mención</option><option value="msr">Mención sin respuesta</option><option value="ss">Sin seguimiento</option></select></label>
     <button class="chip" id="freset" type="button">Ver todo</button>
     <span class="fsum" id="fsum"></span>
   </div>
@@ -349,7 +363,7 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
   <section class="card wide engs"><div class="tools" style="margin-bottom:6px"><h2 style="margin:0">Ingenieros</h2><p class="h" id="egh" style="margin:0"></p></div><div class="egrid" id="egrid"></div><div class="edet" id="edet"></div></section>
   <section class="card" style="margin-top:16px">
     <div class="tools"><h2 style="margin:0">Detalle de detonaciones</h2><div class="tright"><span id="chip"></span><button class="xbtn" id="xbtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Exportar Excel</button><input id="q" type="search" placeholder="Buscar cliente, OT, sucursal, persona…" aria-label="Buscar"></div></div>
-    <div class="md"><div class="ocol"><div class="seg3" id="oseg" role="group" aria-label="Filtrar por mención"><button data-v="">Todas <span id="cA"></span></button><button data-v="si"><i class="led g"></i>Con mención <span id="cS"></span></button><button data-v="no"><i class="led y"></i>Sin mención <span id="cN"></span></button></div><p class="ledleg"><span class="leds"><i class="led g"></i><i class="led g"></i><i class="led y"></i></span>LED 1: 1ra mención · LED 2: Req Serv · LED 3: entrega · verde = sí, amarillo = pendiente</p><label class="sc osl">Ordenar por<select id="osort" class="win"><option value="dtot">Días totales</option><option value="dmen">Días hasta mención</option><option value="det">Detonación más reciente</option><option value="cli">Cliente (A-Z)</option></select></label><div class="olist" id="olist" role="listbox" aria-label="Lista de OTs" tabindex="0"></div></div><article class="ficha" id="oficha" aria-live="polite"></article></div>
+    <div class="md"><div class="ocol"><div class="seg3" id="oseg" role="group" aria-label="Filtrar por mención"><button data-v="">Todas <span id="cA"></span></button><button data-v="si"><i class="led g"></i>Con mención <span id="cS"></span></button><button data-v="no"><i class="led y"></i>Sin mención <span id="cN"></span></button><button data-v="ss" class="ssb"><span class="leds"><i class="led y"></i><i class="led y"></i><i class="led y"></i></span>Sin seguimiento <span id="cX"></span></button></div><p class="ledleg"><span class="leds"><i class="led g"></i><i class="led g"></i><i class="led y"></i></span>LED 1: 1ra mención · LED 2: Req Serv · LED 3: entrega · verde = sí, amarillo = pendiente</p><label class="sc osl">Ordenar por<select id="osort" class="win"><option value="dtot">Días totales</option><option value="dmen">Días hasta mención</option><option value="det">Detonación más reciente</option><option value="cli">Cliente (A-Z)</option></select></label><div class="olist" id="olist" role="listbox" aria-label="Lista de OTs" tabindex="0"></div></div><article class="ficha" id="oficha" aria-live="polite"></article></div>
     <p class="xmsg" id="xmsg" role="status"></p><p class="note" id="note"></p>
   </section>
   <div class="grid g2">
@@ -394,11 +408,13 @@ function parseMen(v){const t=String(v||'').trim();if(!t||/^no\b/i.test(t))return
   const ppl=(t.match(/@[^,@]+/g)||[]).map(x=>x.slice(1).trim()).filter(Boolean);return {si:/^s[ií]/i.test(t)||ppl.length>0,ppl};}
 function norm(rows,sheet){const out=[];
   rows.forEach(r=>{if(!r.asunto&&!r.ot)return;const f=toDate(r.fecha);
-    const m=parseMen(r.men);const x={sheet,fecha:f,rem:r.rem||'',asunto:r.asunto||'',cliente:r.cliente||'',id:r.id||'',plazaRaw:(r.plaza||'').toString().trim(),plaza:(r.plaza||'').toString().trim()||'Sin sucursal',ot:r.ot||'',men:m.si,ppl:m.ppl,menTxt:r.men||'',fmen:toDate(r.fmen),dmen:toNum(r.dmen),dtot:toNum(r.dtot),ing:String(r.ing||'').trim(),req:String(r.req||'').trim(),fres:toDate(r.fres),hub:String(r.hub||'').trim(),folio:String(r.folio||'').trim(),entBy:String(r.entBy||'').trim(),fent:toDate(r.fent),mov:String(r.mov||'').trim(),movs:String(r.movs||'').trim()};
+    const m=parseMen(r.men);const x={sheet,fecha:f,rem:r.rem||'',asunto:r.asunto||'',cliente:r.cliente||'',id:r.id||'',plazaRaw:(r.plaza||'').toString().trim(),plaza:(r.plaza||'').toString().trim()||'Sin sucursal',ot:r.ot||'',men:m.si,ppl:m.ppl,menTxt:r.men||'',fmen:toDate(r.fmen),dmen:toNum(r.dmen),dtot:toNum(r.dtot),ing:String(r.ing||'').trim(),req:String(r.req||'').trim(),fres:toDate(r.fres),hub:String(r.hub||'').trim(),tipo:cutSrv(r.tipo),serv:cutSrv(r.serv),cap:cutSrv(r.cap),folio:String(r.folio||'').trim(),entBy:String(r.entBy||'').trim(),fent:toDate(r.fent),mov:String(r.mov||'').trim(),movs:String(r.movs||'').trim()};
     if(!x.men&&x.fmen&&/mencionad|^s[ií]/i.test(String(r.men||'')))x.men=true;
     x.res=!!(x.ing||x.fres||x.req);x.ent=!!(x.fent||x.entBy);
     x.fixed=bad(x.cliente);x.cli=x.fixed?(clientFromSubject(x.asunto)||'Sin cliente'):x.cliente;out.push(x);});
   return group(out);}
+const SRV_TAIL=/\s*(sitio acometido\s*\/\s*no acometido|sitio acometido|datos de la punta a|equipamiento adicional|ip p[uú]blicas|capacidad|servicio|ruta|mttr|ip)\s*$/i;
+function cutSrv(v){let t=String(v??'').split(':')[0].replace(/\s+/g,' ').trim();const o=t;t=t.replace(SRV_TAIL,'').trim();return t||o;}
 const isRedet=r=>/redeton/i.test(r.mov)||(!r.mov&&/redeton/i.test(r.asunto));
 function group(rows){const g=new Map(),res=[];
   rows.forEach(r=>{if(!r.ot){res.push(Object.assign(r,{redets:[],nrows:1,lastMail:r.fecha}));return;}if(!g.has(r.ot)){g.set(r.ot,[]);res.push(r.ot);}g.get(r.ot).push(r);});
@@ -407,6 +423,7 @@ function group(rows){const g=new Map(),res=[];
     const mr=rs.find(r=>r.men&&r.fmen)||rs.find(r=>r.men);if(mr){m.men=true;m.ppl=mr.ppl;m.menTxt=mr.menTxt;m.fmen=mr.fmen;m.dmen=mr.dmen;}
     const rr=rs.find(r=>r.res&&r.fres)||rs.find(r=>r.res);if(rr){m.res=true;m.ing=rr.ing;m.req=rr.req;m.fres=rr.fres;}
     const hr=rs.find(r=>r.hub||r.folio);if(hr){m.hub=hr.hub;m.folio=hr.folio;}
+    const sr=rs.find(r=>r.tipo||r.serv||r.cap);if(sr){m.tipo=sr.tipo;m.serv=sr.serv;m.cap=sr.cap;}
     const er=rs.find(r=>r.fent)||rs.find(r=>r.ent);if(er){m.ent=true;m.entBy=er.entBy;m.fent=er.fent;}
     const dt=rs.map(r=>r.dtot).filter(v=>v!=null);m.dtot=dt.length?Math.max(...dt):null;
     const seen=new Set();m.redets=rs.filter(isRedet).map(r=>r.fecha).filter(d=>d&&!seen.has(d.getTime())&&seen.add(d.getTime())).sort((a,b)=>a-b);
@@ -426,7 +443,7 @@ function readFile(f){
     const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});const found={};dups=0;
     for(const s of SHEETS){const name=wb.SheetNames.find(n=>n.trim().toUpperCase()===s);if(!name)continue;
       const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:''});
-      found[s]=norm(rows.map(o=>({fecha:pick(o,['fecha']),rem:pick(o,['remitente original','remitente']),asunto:pick(o,['asunto']),cliente:pick(o,['cliente']),id:pick(o,['id mca','id']),plaza:pick(o,['plaza','sucursal']),ot:pick(o,['ot']),men:pick(o,['1ra mencion','primera mencion','mencion']),fmen:pick(o,['fecha 1ra mencion','fecha primera mencion','fecha mencion']),dmen:pick(o,['dias hasta mencion']),dtot:pick(o,['dias totales ot','dias totales']),ing:pick(o,['ingeniero que responde','ingeniero']),req:pick(o,['req serv','req. serv','req servicio']),fres:pick(o,['fecha respuesta','fecha de respuesta']),hub:pick(o,['nodo / hub','nodo/hub','hub','nodo']),folio:pick(o,['solicita folio (correo)','solicita folio']),entBy:pick(o,['avisa entrega (correo)','avisa entrega']),fent:pick(o,['fecha aviso entrega','fecha entrega']),mov:pick(o,['movimiento']),movs:pick(o,['movimientos de la ot','movimientos'])})),s);}
+      found[s]=norm(rows.map(o=>({fecha:pick(o,['fecha']),rem:pick(o,['remitente original','remitente']),asunto:pick(o,['asunto']),cliente:pick(o,['cliente']),id:pick(o,['id mca','id']),plaza:pick(o,['plaza','sucursal']),ot:pick(o,['ot']),men:pick(o,['1ra mencion','primera mencion','mencion']),fmen:pick(o,['fecha 1ra mencion','fecha primera mencion','fecha mencion']),dmen:pick(o,['dias hasta mencion']),dtot:pick(o,['dias totales ot','dias totales']),ing:pick(o,['ingeniero que responde','ingeniero']),req:pick(o,['req serv','req. serv','req servicio']),fres:pick(o,['fecha respuesta','fecha de respuesta']),hub:pick(o,['nodo / hub','nodo/hub','hub','nodo']),tipo:pick(o,['tipo de servicio']),serv:pick(o,['servicio']),cap:pick(o,['capacidad']),folio:pick(o,['solicita folio (correo)','solicita folio']),entBy:pick(o,['avisa entrega (correo)','avisa entrega']),fent:pick(o,['fecha aviso entrega','fecha entrega']),mov:pick(o,['movimiento']),movs:pick(o,['movimientos de la ot','movimientos'])})),s);}
     if(!Object.keys(found).length){showErr('El archivo no tiene pestañas llamadas CDMX ni CENTRO.');return;}
     data={CDMX:found.CDMX||[],CENTRO:found.CENTRO||[]};fileName=f.name;plaza=null;person=null;selOT=null;showDash(true);render();
   }catch(err){showErr('No se pudo leer el archivo: '+err.message);}};
@@ -434,7 +451,7 @@ function readFile(f){
 function showErr(m){const el=$('main').hidden?$('err2'):$('err');el.textContent=m;el.hidden=false;}
 function rgCut(){if(!frg||!REF)return null;const c=new Date(REF);c.setHours(0,0,0,0);c.setMonth(c.getMonth()-(+frg));return c;}
 const fdet=r=>r.baseRedet?r.det:(r.fecha||r.det);
-function inPeriod(r,noSuc){if(frg){const c=rgCut(),d=fdet(r);if(c&&(!d||d<c))return false;}if(!noSuc&&plaza&&r.plaza!==plaza)return false;if(fmen==='msr'){if(!r.men||r.res)return false;}else if(fmen&&(fmen==='si')!==r.men)return false;if(!fy&&!fm)return true;if(!r.fecha)return false;return (!fy||r.fecha.getFullYear()==fy)&&(!fm||r.fecha.getMonth()+1==fm);}
+function inPeriod(r,noSuc){if(frg){const c=rgCut(),d=fdet(r);if(c&&(!d||d<c))return false;}if(!noSuc&&plaza&&r.plaza!==plaza)return false;if(fmen==='msr'){if(!r.men||r.res)return false;}else if(fmen==='ss'){if(r.men||r.res||r.ent)return false;}else if(fmen&&(fmen==='si')!==r.men)return false;if(!fy&&!fm)return true;if(!r.fecha)return false;return (!fy||r.fecha.getFullYear()==fy)&&(!fm||r.fecha.getMonth()+1==fm);}
 function rowsFor(){return (view==='TODAS'?[...data.CDMX,...data.CENTRO]:data[view]).filter(r=>inPeriod(r));}
 function renderSuc(){
   const base=(view==='TODAS'?[...data.CDMX,...data.CENTRO]:data[view]).filter(r=>inPeriod(r,true));
@@ -571,16 +588,16 @@ function ficha(x){
   if(!x)return '<div class="fempty">Elige una OT de la lista para ver su línea de tiempo.</div>';
   return `<div class="fh"><span class="mono">${esc(x.ot)}</span><span class="bdg2"><span class="badge ${x.men?'b-si':'b-no'}"><i class="led ${x.men?'g':'y'}" style="width:8px;height:8px;margin-right:6px;vertical-align:0"></i>${x.men?'Con 1ra mención':'Sin mención'}</span><span class="badge ${x.res?'b-si':'b-no'}"><i class="led ${x.res?'g':'y'}" style="width:8px;height:8px;margin-right:6px;vertical-align:0"></i>${x.res?'Con Req Serv':'Sin Req Serv'}</span><span class="badge ${x.ent?'b-si':'b-no'}"><i class="led ${x.ent?'g':'y'}" style="width:8px;height:8px;margin-right:6px;vertical-align:0"></i>${x.ent?'Entregada':'Sin entrega'}</span></span></div>
   <h3 class="fn">${esc(x.cli)}${x.fixed?' <span class="warn" title="Cliente tomado del asunto">*</span>':''}</h3>
-  <p class="fm">${esc(x.plaza)} · ID ${esc(x.id||'—')} · ${x.sheet==='CDMX'?'CDMX':'Centro'}</p>${x.movs?`<p class="mv"><span class="mvi">${(x.redets||[]).length?'↻':'•'}</span>${esc(x.movs)}</p>`:''}
+  <p class="fm">${esc(x.plaza)} · ID ${esc(x.id||'—')} · ${x.sheet==='CDMX'?'CDMX':'Centro'}</p>${(x.tipo||x.serv||x.cap)?`<div class="srv">${x.tipo?`<span><i>Tipo de servicio</i><b>${esc(x.tipo)}</b></span>`:''}${x.serv?`<span><i>Servicio</i><b>${esc(x.serv)}</b></span>`:''}${x.cap?`<span><i>Capacidad</i><b class="cp">${esc(x.cap)}</b></span>`:''}</div>`:''}${x.movs?`<p class="mv"><span class="mvi">${(x.redets||[]).length?'↻':'•'}</span>${esc(x.movs)}</p>`:''}
   ${stepper(x)}
   <dl class="fd"><dt>${x.nrows>1?'Último correo':'Fecha del correo'}</dt><dd>${fmtDT(x.nrows>1?x.lastMail:x.fecha)}${x.nrows>1?` <span class="warn">(${x.nrows} correos de esta OT)</span>`:''}${x.reenv?' <span class="warn">(reenvío posterior)</span>':''}</dd><dt>Remitente</dt><dd>${esc(x.rem||'—')}</dd><dt>Asunto</dt><dd>${esc(x.asunto)}</dd></dl>${engCard(x)}`;}
 let listRows=[];
 function renderTable(rows){
   const [k,d]=SORTS[$('osort').value]||SORTS.dtot;
-  const qq=q.toLowerCase();let r=rows.filter(x=>(!selEng||(selEng==='__none'?!x.res:x.res&&nkey(x.ing)===selEng))&&(!plaza||x.plaza===plaza)&&(!person||x.ppl.includes(person))&&(!qq||[x.ot,x.cli,x.cliente,x.plaza,x.id,x.rem,x.asunto,x.menTxt,x.ing,x.req,x.hub,x.folio,x.entBy].join(' ').toLowerCase().includes(qq)));
+  const qq=q.toLowerCase();let r=rows.filter(x=>(!selEng||(selEng==='__none'?!x.res:x.res&&nkey(x.ing)===selEng))&&(!plaza||x.plaza===plaza)&&(!person||x.ppl.includes(person))&&(!qq||[x.ot,x.cli,x.cliente,x.plaza,x.id,x.rem,x.asunto,x.menTxt,x.ing,x.req,x.hub,x.folio,x.entBy,x.tipo,x.serv,x.cap].join(' ').toLowerCase().includes(qq)));
   r.sort((a,b)=>{const A=a[k],B=b[k];if(A==null||A==='')return 1;if(B==null||B==='')return -1;return (A>B?1:A<B?-1:0)*d;});
   {const base=(view==='TODAS'?[...data.CDMX,...data.CENTRO]:data[view]).filter(x=>{const f=fmen;fmen='';const ok=inPeriod(x);fmen=f;return ok;});
-   $('cA').textContent=base.length;$('cS').textContent=base.filter(x=>x.men).length;$('cN').textContent=base.filter(x=>!x.men).length;
+   $('cA').textContent=base.length;$('cS').textContent=base.filter(x=>x.men).length;$('cN').textContent=base.filter(x=>!x.men).length;$('cX').textContent=base.filter(x=>!x.men&&!x.res&&!x.ent).length;
    for(const b of document.querySelectorAll('#oseg button'))b.setAttribute('aria-pressed',b.dataset.v===fmen);}
   listRows=r;if(!r.some(x=>x.ot===selOT))selOT=r[0]?.ot??null;
   $('olist').innerHTML=r.length?r.map(x=>{const hot=!x.men&&(x.dtot??0)>=15;const hot2=!x.res&&(x.dtot??0)>=15;return `<button class="oi${x.ot===selOT?' sel':''}" data-o="${esc(x.ot)}" role="option" aria-selected="${x.ot===selOT}"><span class="oc"><span class="mono">${esc(x.ot)}</span><span class="ocl">${esc(x.cli)}</span><span class="ops">${esc(x.plaza)}${(x.redets||[]).length?` · <b class="rdt">Redetonación${x.redets.length>1?" ×"+x.redets.length:""}</b>`:""}</span></span><span class="od${hot2?' r':''}">${x.dtot??'—'} d<span class="leds"><i class="led ${x.men?'g':'y'}" title="1ra mención: ${x.men?'sí':'no'}"></i><i class="led ${x.res?'g':'y'}" title="Respuesta con recursos (Req Serv): ${x.res?'sí':'no'}"></i><i class="led ${x.ent?'g':'y'}" title="Entrega: ${x.ent?'sí':'pendiente'}"></i></span></span></button>`;}).join(''):'<p class="empty">No hay detonaciones con ese filtro</p>';
@@ -591,18 +608,18 @@ function renderTable(rows){
 let dlNS;
 if(typeof window.claude?.use==='function')window.claude.use('downloads').then(n=>{dlNS=n;}).catch(()=>{dlNS=null;});
 function xmsg(t,err){const m=$('xmsg');m.textContent=t;m.className='xmsg'+(err?' e':'');}
-function filtrosTxt(){return [['Pestaña',view==='TODAS'?'Ambas':view==='CDMX'?'CDMX':'Centro'],['Año',fy||'Todos'],['Mes',fm?MESL[fm-1]:'Todos'],['Detonadas en',frg?($('frg').selectedOptions[0]?.textContent+' (desde '+fmtD(rgCut())+')'):'Todo el periodo'],['1ra mención',fmen==='msr'?'Con mención y sin respuesta':fmen==='si'?'Con mención':fmen==='no'?'Sin mención':'Todas'],['Sucursal',plaza||'Todas'],['Persona mencionada',person||'Todas'],['Ingeniero',selEng?engName(selEng):'Todos'],['Búsqueda',q||'—'],['Orden',$('osort').selectedOptions[0]?.textContent||''],['Archivo origen',fileName],['Fecha de corte',fmtD(REF)],['Registros exportados',String(listRows.length)]];}
+function filtrosTxt(){return [['Pestaña',view==='TODAS'?'Ambas':view==='CDMX'?'CDMX':'Centro'],['Año',fy||'Todos'],['Mes',fm?MESL[fm-1]:'Todos'],['Detonadas en',frg?($('frg').selectedOptions[0]?.textContent+' (desde '+fmtD(rgCut())+')'):'Todo el periodo'],['1ra mención',fmen==='ss'?'Sin seguimiento (sin mención, sin Req Serv, sin entrega)':fmen==='msr'?'Con mención y sin respuesta':fmen==='si'?'Con mención':fmen==='no'?'Sin mención':'Todas'],['Sucursal',plaza||'Todas'],['Persona mencionada',person||'Todas'],['Ingeniero',selEng?engName(selEng):'Todos'],['Búsqueda',q||'—'],['Orden',$('osort').selectedOptions[0]?.textContent||''],['Archivo origen',fileName],['Fecha de corte',fmtD(REF)],['Registros exportados',String(listRows.length)]];}
 async function exportar(){
   if(typeof XLSX==='undefined'){xmsg('No se pudo cargar el generador de Excel (revisa tu conexión a internet).',true);return;}
   if(!listRows.length){xmsg('No hay detonaciones con los filtros actuales para exportar.',true);return;}
-  const rows=listRows.map(x=>({'Pestaña':x.sheet==='CDMX'?'CDMX':'CENTRO','OT':x.ot,'Detonación':x.det||'','Fecha correo':x.fecha||'','Cliente':x.cli,'No. sucursal':x.snum||'','Sucursal':x.sname,'ID MCA':x.id,'1ra mención':x.men?'Sí':'No','Personas mencionadas':x.ppl.join(', '),'Fecha 1ra mención':x.fmen||'','Días hasta mención':x.dmen??'','Días totales OT':x.dtot??'','Ingeniero que responde':x.ing,'Req Serv':x.req,'Fecha respuesta':x.fres||'','Redetonaciones':(x.redets||[]).map(fmtDT).join(', '),'Movimientos de la OT':x.movs,'Nodo / Hub':x.hub||'','Solicita folio':x.folio||'','Avisa entrega':x.entBy||'','Fecha aviso entrega':x.fent||'','Estado':x.men?'Con mención':((x.dtot??0)>=15?'Sin mención (+15 días)':'Sin mención'),'Remitente':x.rem,'Asunto':x.asunto}));
+  const rows=listRows.map(x=>({'Pestaña':x.sheet==='CDMX'?'CDMX':'CENTRO','OT':x.ot,'Detonación':x.det||'','Fecha correo':x.fecha||'','Cliente':x.cli,'No. sucursal':x.snum||'','Sucursal':x.sname,'ID MCA':x.id,'1ra mención':x.men?'Sí':'No','Personas mencionadas':x.ppl.join(', '),'Fecha 1ra mención':x.fmen||'','Días hasta mención':x.dmen??'','Días totales OT':x.dtot??'','Ingeniero que responde':x.ing,'Req Serv':x.req,'Fecha respuesta':x.fres||'','Redetonaciones':(x.redets||[]).map(fmtDT).join(', '),'Movimientos de la OT':x.movs,'Tipo de servicio':x.tipo||'','Servicio':x.serv||'','Capacidad':x.cap||'','Nodo / Hub':x.hub||'','Solicita folio':x.folio||'','Avisa entrega':x.entBy||'','Fecha aviso entrega':x.fent||'','Estado':x.men?'Con mención':((x.dtot??0)>=15?'Sin mención (+15 días)':'Sin mención'),'Remitente':x.rem,'Asunto':x.asunto}));
   const ws=XLSX.utils.json_to_sheet(rows,{cellDates:true,dateNF:'dd/mm/yyyy hh:mm'});
-  ws['!cols']=[8,12,17,17,38,12,22,14,11,34,17,12,12,22,12,17,22,36,22,26,30,30,17,30,70].map(w=>({wch:w}));
+  ws['!cols']=[8,12,17,17,38,12,22,14,11,34,17,12,12,22,12,17,22,36,22,24,40,14,26,30,30,17,30,70].map(w=>({wch:w}));
   ws['!autofilter']={ref:ws['!ref']};
   const wf=XLSX.utils.aoa_to_sheet([['Filtro','Valor'],...filtrosTxt()]);wf['!cols']=[{wch:22},{wch:40}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Detonaciones');XLSX.utils.book_append_sheet(wb,wf,'Filtros');
   const d=new Date(),st=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
-  const tag=[view==='TODAS'?'':view,frg?`ultimos_${frg}m`:'',fy,fm?MESL[fm-1]:'',fmen==='msr'?'mencion_sin_respuesta':fmen==='si'?'con_mencion':fmen==='no'?'sin_mencion':''].filter(Boolean).join('_');
+  const tag=[view==='TODAS'?'':view,frg?`ultimos_${frg}m`:'',fy,fm?MESL[fm-1]:'',fmen==='ss'?'sin_seguimiento':fmen==='msr'?'mencion_sin_respuesta':fmen==='si'?'con_mencion':fmen==='no'?'sin_mencion':''].filter(Boolean).join('_');
   const filename=`detonaciones${tag?'_'+tag:''}_${st}.xlsx`;
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
   if(dlNS){
