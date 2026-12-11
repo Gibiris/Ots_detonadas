@@ -366,6 +366,13 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
 .manq{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:rgba(57,255,122,.08);border:1px solid rgba(57,255,122,.3);font-size:13px;color:#b9ffd0}
 .xdel{margin-top:6px;justify-content:center}
 .mf input[type=datetime-local]{color-scheme:dark}
+
+.syncst{font-size:11px;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:none}
+.syncst.nube,.syncst.claude{color:#b9ffd0;background:rgba(57,255,122,.10)}
+.syncst.local{color:#ffe08a;background:rgba(255,210,63,.10)}
+.syncst.error{color:#ff8a80;background:rgba(255,138,128,.10)}
+.lrow{flex-wrap:wrap}
+.migbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);font-size:13px;color:#ffe08a}
 </style></head><body>
 <header class="band">
   <div><h1 id="title">DETONACIONES RECIBIDAS</h1><p class="tag">IMP_CONECTIVIDAD_CDMX</p><p class="sub" id="sub">Cargando…</p>
@@ -397,7 +404,8 @@ body{background:#0b0d12;background-image:radial-gradient(900px 600px at 8% -5%,r
   <section class="card wide engs"><div class="tools" style="margin-bottom:6px"><h2 style="margin:0">Ingenieros</h2><p class="h" id="egh" style="margin:0"></p></div><div class="egrid" id="egrid"></div><div class="edet" id="edet"></div></section>
   <section class="card" style="margin-top:16px">
     <div class="tools"><h2 style="margin:0">Detalle de detonaciones</h2><div class="tright"><span id="chip"></span><button class="xbtn" id="xbtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Exportar Excel</button><input id="q" type="search" placeholder="Buscar cliente, OT, sucursal, persona…" aria-label="Buscar"></div></div>
-    <div class="md"><div class="ocol"><div class="seg3" id="oseg" role="group" aria-label="Filtrar por mención"><button data-v="">Todas <span id="cA"></span></button><button data-v="si"><i class="led g"></i>Con mención <span id="cS"></span></button><button data-v="no"><i class="led y"></i>Sin mención <span id="cN"></span></button><button data-v="ss" class="ssb"><span class="leds"><i class="led y"></i><i class="led y"></i><i class="led y"></i></span>Sin seguimiento <span id="cX"></span></button></div><div class="lrow"><p class="ledleg"><span class="leds"><i class="led g"></i><i class="led g"></i><i class="led y"></i></span>LED 1: 1ra mención · LED 2: Req Serv · LED 3: entrega · verde = sí, amarillo = pendiente</p><button class="trashbtn" id="trashbtn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>Eliminados <span id="delcnt">0</span></button></div><label class="sc osl">Ordenar por<select id="osort" class="win"><option value="dtot">Días totales</option><option value="dmen">Días hasta mención</option><option value="det">Detonación más reciente</option><option value="cli">Cliente (A-Z)</option></select></label><div class="olist" id="olist" role="listbox" aria-label="Lista de OTs" tabindex="0"></div></div><article class="ficha" id="oficha" aria-live="polite"></article></div>
+    <div class="migbar" id="migbar" hidden>Este navegador tiene <b id="mignum">0</b> cambios que no están en la nube. <button type="button" class="chip" id="migbtn">Subirlos</button></div>
+    <div class="md"><div class="ocol"><div class="seg3" id="oseg" role="group" aria-label="Filtrar por mención"><button data-v="">Todas <span id="cA"></span></button><button data-v="si"><i class="led g"></i>Con mención <span id="cS"></span></button><button data-v="no"><i class="led y"></i>Sin mención <span id="cN"></span></button><button data-v="ss" class="ssb"><span class="leds"><i class="led y"></i><i class="led y"></i><i class="led y"></i></span>Sin seguimiento <span id="cX"></span></button></div><div class="lrow"><p class="ledleg"><span class="leds"><i class="led g"></i><i class="led g"></i><i class="led y"></i></span>LED 1: 1ra mención · LED 2: Req Serv · LED 3: entrega · verde = sí, amarillo = pendiente</p><span class="syncst local" id="syncst">Solo en este navegador</span><button class="trashbtn" id="trashbtn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>Eliminados <span id="delcnt">0</span></button></div><label class="sc osl">Ordenar por<select id="osort" class="win"><option value="dtot">Días totales</option><option value="dmen">Días hasta mención</option><option value="det">Detonación más reciente</option><option value="cli">Cliente (A-Z)</option></select></label><div class="olist" id="olist" role="listbox" aria-label="Lista de OTs" tabindex="0"></div></div><article class="ficha" id="oficha" aria-live="polite"></article></div>
     <p class="xmsg" id="xmsg" role="status"></p><p class="note" id="note"></p>
   </section>
   <div class="grid g2">
@@ -706,6 +714,7 @@ $('mo').addEventListener('click',()=>{if(mdlAct?.view){closeModal();return;}moda
 $('mdl').addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(e.key==='Enter'&&e.target.tagName==='INPUT')modalOk();});
 $('mdl').addEventListener('click',e=>{if(e.target.closest('#xdel')){exportDel();return;}const r=e.target.closest('[data-rest]');if(r){askRestore(r.dataset.rest);return;}if(e.target.id==='mdl')closeModal();});
 $('trashbtn').addEventListener('click',showTrash);
+$('migbtn').addEventListener('click',askMigrate);
 $('olist').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const i=listRows.findIndex(x=>x.ot===selOT),n=listRows[Math.min(listRows.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)))];if(n){selectOT(n.ot);document.querySelector('.oi.sel')?.scrollIntoView({block:'nearest'});}});
 $('q').addEventListener('input',e=>{q=e.target.value;renderTable(rowsFor());});
 $('fy').addEventListener('change',e=>{fy=e.target.value;render();});
@@ -731,12 +740,43 @@ let DEL=new Map(),dbNS,delRef=null,cfgRef=null;
 const TRASH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>';
 function delLocalLoad(){try{DEL=new Map(Object.entries(JSON.parse(localStorage.getItem('ot-borrados')||'{}')));}catch(e){}}
 function afterDelChange(){$('delcnt').textContent=DEL.size;if(!$('main').hidden)render();}
+// ====== Nube compartida (Supabase) para usar la página fuera de claude.ai, por ejemplo en GitHub Pages ======
+// Pega aquí los datos de tu proyecto: Supabase > Project Settings > API
+const SB_URL='https://msjimgmkcozvosulkuwu.supabase.co';   // ej. 'https://abcdefghijk.supabase.co'
+const SB_KEY='sb_publishable_KAQq9cfnM31_Cly42SfmdA_K2w1CPUn';   // la llave "anon public"
+let STORE='local',sbTimer=null;
+const sbOn=()=>!!(SB_URL&&SB_KEY);
+async function sbFetch(path,opt={}){
+  const r=await fetch(SB_URL.replace(/\/$/,'')+'/rest/v1/'+path,{...opt,headers:{apikey:SB_KEY,...(SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{}),'Content-Type':'application/json',...(opt.headers||{})}});
+  if(!r.ok){let m='';try{m=(await r.json()).message||'';}catch(e){}throw {msg:/contrase/i.test(m)?'Contraseña incorrecta.':'No se pudo guardar en la nube'+(m?': '+m:'.')};}
+  return r.status===204?null:r.json().catch(()=>null);}
+async function sbLoad(){
+  try{const rows=await sbFetch('dashboard_estado?select=id,data');
+    for(const r of rows||[]){if(r.id==='borrados')DEL=new Map(Object.entries(r.data||{}));if(r.id==='entregas')MAN=new Map(Object.entries(r.data||{}));}
+    syncNote('nube');afterDelChange();checkLocalPending();
+  }catch(e){syncNote('error');}}
+async function sbSet(id,key,val,pass){await sbFetch('rpc/estado_set',{method:'POST',body:JSON.stringify({p_id:id,p_key:key,p_value:val,p_pass:pass})});await sbLoad();}
+async function sbMerge(id,obj,pass){await sbFetch('rpc/estado_merge',{method:'POST',body:JSON.stringify({p_id:id,p_data:obj,p_pass:pass})});}
+function syncNote(st){const el=$('syncst');if(!el)return;el.className='syncst '+st;
+  el.textContent=st==='nube'?'Sincronizado en la nube':st==='claude'?'Sincronizado':st==='error'?'Sin conexión a la nube':'Solo en este navegador';
+  el.title=st==='local'?'Los eliminados y entregas manuales se guardan solo en este navegador. Configura la nube para compartirlos.':'';}
+function localPending(){let d={},m={};try{d=JSON.parse(localStorage.getItem('ot-borrados')||'{}');m=JSON.parse(localStorage.getItem('ot-entregas')||'{}');}catch(e){}
+  const dd=Object.fromEntries(Object.entries(d).filter(([k])=>!DEL.has(k))),mm=Object.fromEntries(Object.entries(m).filter(([k])=>!MAN.has(k)));return {dd,mm,n:Object.keys(dd).length+Object.keys(mm).length};}
+function checkLocalPending(){const b=$('migbar');if(!b)return;const p=localPending();b.hidden=!p.n;if(p.n)$('mignum').textContent=p.n;}
+function askMigrate(){const p=localPending();
+  modal({title:'Subir cambios a la nube',text:`Este navegador tiene ${p.n} cambio${p.n===1?'':'s'} (eliminados o entregas manuales) que no están en la nube. Se subirán para que todos los vean.`,okLabel:'Subir',hash:PW_FIXED,
+    onOk:async(pw)=>{if(Object.keys(p.dd).length)await sbMerge('borrados',p.dd,pw);if(Object.keys(p.mm).length)await sbMerge('entregas',p.mm,pw);
+      localStorage.removeItem('ot-borrados');localStorage.removeItem('ot-entregas');await sbLoad();}});}
+async function setDel(ot,val,pw){if(STORE==='nube'){await sbSet('borrados',ot,val,pw);return;}await saveDel(o=>{if(val)o[ot]=val;else delete o[ot];});}
+async function setMan(ot,val,pw){if(STORE==='nube'){await sbSet('entregas',ot,val,pw);return;}await saveMan(o=>{if(val)o[ot]=val;else delete o[ot];});}
+
 (async()=>{await null;
   if(typeof window.claude?.use==='function'){try{dbNS=await window.claude.use('db');}catch(e){dbNS=null;}}
   if(dbNS){delRef=dbNS.doc('app/borrados');cfgRef=dbNS.doc('cfg/pw');manRef=dbNS.doc('app/entregas');
     manRef.onSnapshot(s=>{const o=s.exists?(s.data().ots||{}):{};MAN=new Map(Object.entries(o));if(!$('main').hidden)render();},()=>{});
-    delRef.onSnapshot(s=>{const o=s.exists?(s.data().ots||{}):{};DEL=new Map(Object.entries(o));afterDelChange();},()=>{});}
-  else{dbNS=null;delLocalLoad();manLocalLoad();afterDelChange();}
+    delRef.onSnapshot(s=>{const o=s.exists?(s.data().ots||{}):{};DEL=new Map(Object.entries(o));afterDelChange();},()=>{});STORE='claude';syncNote('claude');}
+  else if(sbOn()){dbNS=null;STORE='nube';await sbLoad();sbTimer=setInterval(sbLoad,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sbLoad();});}
+  else{dbNS=null;delLocalLoad();manLocalLoad();afterDelChange();syncNote('local');}
 })();
 async function saveDel(mut){
   if(delRef){const s=await delRef.get();const o={...(s.exists?(s.data().ots||{}):{})};mut(o);await delRef.set({ots:o});DEL=new Map(Object.entries(o));}
@@ -755,19 +795,19 @@ function closeModal(){$('mdl').hidden=true;$('mc').hidden=false;mdlAct=null;}
 async function modalOk(){if(!mdlAct)return;const p1=$('pw1').value;
   try{$('mo').disabled=true;
     {const c=mdlAct.hash||await getPw();if(!c||await sha(c.salt+'|'+p1)!==c.hash){$('me').textContent='Contraseña incorrecta.';$('pw1').select();return;}}
-    await mdlAct.onOk();closeModal();
+    await mdlAct.onOk(p1);closeModal();
   }catch(e){$('me').textContent=e&&e.msg?e.msg:'No se pudo guardar. Revisa que tengas permiso de edición en este dashboard.';}
   finally{$('mo').disabled=false;}}
 async function askDelete(ot){const x=listRows.find(r=>r.ot===ot);
   modal({title:'Eliminar registro',text:`${ot}${x?' · '+x.cli:''} dejará de aparecer en el dashboard, también al cargar nuevos Excel. Puedes recuperarlo en "Eliminados".`,create:false,okLabel:'Eliminar',danger:true,
-    onOk:()=>saveDel(o=>{o[ot]={cli:x?.cli||'',sheet:x?.sheet||'',at:new Date().toISOString()};})});}
+    onOk:(pw)=>setDel(ot,{cli:x?.cli||'',sheet:x?.sheet||'',at:new Date().toISOString()},pw)});}
 function showTrash(){
   const a=[...DEL.entries()].sort((x,y)=>(y[1].at||'').localeCompare(x[1].at||''));
   $('mt').textContent=`Eliminados (${a.length})`;$('mp').textContent=a.length?'Toca "Recuperar" para que la OT vuelva a aparecer.':'No hay registros eliminados.';$('me').textContent='';
   $('mf').innerHTML=a.length?`<div class="dlist">${a.map(([ot,v])=>`<div class="drow"><span><b class="mono">${esc(ot)}</b><small>${esc(v.cli||'')}${v.at?' · eliminado '+fmtD(new Date(v.at)):''}</small></span><button class="chip" data-rest="${esc(ot)}" type="button">Recuperar</button></div>`).join('')}</div>`:'';
   $('mf').innerHTML+=a.length?'<button type="button" class="xbtn xdel" id="xdel">Exportar eliminados a Excel</button>':'';$('me').style.color='';
   $('mo').textContent='Cerrar';$('mo').className='mok';mdlAct={view:true};$('mc').hidden=true;$('mdl').hidden=false;}
-function askRestore(ot){modal({title:'Recuperar registro',text:`${ot} volverá a aparecer en el dashboard.`,create:false,okLabel:'Recuperar',onOk:()=>saveDel(o=>{delete o[ot];})});}
+function askRestore(ot){modal({title:'Recuperar registro',text:`${ot} volverá a aparecer en el dashboard.`,create:false,okLabel:'Recuperar',onOk:(pw)=>setDel(ot,null,pw)});}
 
 let MAN=new Map(),manRef=null;
 const PW_ENT={salt:'ot',hash:'bfeb2cfe2b864e02176aaf98e51cab79c6f85a05f89679068f892acd7a3629d0'};
@@ -784,11 +824,11 @@ function applyMan(all){all.forEach(r=>{
 function toLocalInput(d){const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;}
 function askEntrega(ot){const x=listRows.find(r=>r.ot===ot);const cur=MAN.get(ot);
   if(cur){modal({title:'Quitar entrega manual',text:`${ot}${x?' · '+x.cli:''} está marcada como entregada el ${fmtDT(new Date(cur.fent))}. ¿Quitar ese registro?`,okLabel:'Quitar registro',danger:true,hash:PW_ENT,
-    onOk:()=>saveMan(o=>{delete o[ot];})});return;}
+    onOk:(pw)=>setMan(ot,null,pw)});return;}
   modal({title:'Marcar como entregada',text:`${ot}${x?' · '+x.cli:''} quedará con los tres LEDs en verde y con la fecha de entrega que elijas.`,okLabel:'Marcar entregada',hash:PW_ENT,
     extra:`<label>Fecha de entrega<input type="datetime-local" id="fentIn" value="${toLocalInput(new Date())}"></label>`,
-    onOk:async()=>{const v=$('fentIn').value;const d=v?new Date(v):null;if(!d||isNaN(d))throw {msg:'Elige una fecha de entrega.'};
-      await saveMan(o=>{o[ot]={fent:d.toISOString(),cli:x?.cli||'',sheet:x?.sheet||'',at:new Date().toISOString()};});}});}
+    onOk:async(pw)=>{const v=$('fentIn').value;const d=v?new Date(v):null;if(!d||isNaN(d))throw {msg:'Elige una fecha de entrega.'};
+      await setMan(ot,{fent:d.toISOString(),cli:x?.cli||'',sheet:x?.sheet||'',at:new Date().toISOString()},pw);}});}
 async function saveWb(wb,filename,say){
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
   if(dlNS){try{await dlNS.save({filename,data:new Blob([buf])});say(`Excel listo (${filename}).`);}
